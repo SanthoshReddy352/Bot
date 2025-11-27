@@ -1,4 +1,4 @@
-import SamplePage from './pages/SamplePage';
+import ChatPage from './pages/ChatPage';
 import type { ReactNode } from 'react';
 
 interface RouteConfig {
@@ -10,9 +10,9 @@ interface RouteConfig {
 
 const routes: RouteConfig[] = [
   {
-    name: 'Sample Page',
+    name: 'Chat',
     path: '/',
-    element: <SamplePage />
+    element: <ChatPage />
   }
 ];
 
