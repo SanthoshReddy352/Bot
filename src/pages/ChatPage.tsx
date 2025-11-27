@@ -231,7 +231,8 @@ export default function ChatPage() {
     setInputValue('');
     
     // If user hasn't selected language yet, always prompt them to select language
-    if (!hasSelectedLanguage) {
+    // Check both the flag AND if we're in welcome/language_selection state
+    if (!hasSelectedLanguage || conversationState === 'welcome' || conversationState === 'language_selection') {
       setTimeout(() => {
         addBotMessage(getTranslation('welcome', selectedLanguage), {
           quickReplies: SUPPORTED_LANGUAGES.map((lang) => ({
