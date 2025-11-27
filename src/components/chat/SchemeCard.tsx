@@ -13,7 +13,7 @@ interface SchemeCardProps {
 
 export default function SchemeCard({ scheme, language, onApply }: SchemeCardProps) {
   return (
-    <Card className="w-full hover:shadow-lg transition-shadow">
+    <Card className="w-full hover:shadow-lg transition-all duration-300 hover:scale-[1.02] animate-scale-in">
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1">

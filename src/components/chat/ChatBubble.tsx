@@ -17,7 +17,7 @@ export default function ChatBubble({ message, onQuickReply, onSchemeSelect, lang
   const isUser = message.type === 'user';
 
   return (
-    <div className={`flex gap-1 ${isUser ? 'justify-end' : 'justify-start'} mb-2`}>
+    <div className={`flex gap-1 ${isUser ? 'justify-end' : 'justify-start'} mb-2 ${isUser ? 'animate-slide-in-right' : 'animate-slide-in-left'}`}>
       <div className={`flex flex-col gap-1 ${isUser ? 'items-end' : 'items-start'} max-w-[85%] xl:max-w-[70%]`}>
         {message.content && (
           <div

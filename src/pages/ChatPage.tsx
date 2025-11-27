@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Upload, Loader2, Paperclip, Smile } from 'lucide-react';
+import { Send, Upload, Loader2, Paperclip, Smile, BarChart3, History, GitCompare, Calculator } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -13,6 +14,7 @@ import LanguageSelector from '@/components/chat/LanguageSelector';
 import SchemeCard from '@/components/chat/SchemeCard';
 import ProfileCard from '@/components/chat/ProfileCard';
 import ApplicationProgress from '@/components/chat/ApplicationProgress';
+import VoiceInput from '@/components/chat/VoiceInput';
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -254,6 +256,24 @@ export default function ChatPage() {
     }, 500);
   };
 
+  const handleVoiceTranscript = (transcript: string) => {
+    setInputValue(transcript);
+  };
+
+  // Get language code for speech recognition
+  const getSpeechLanguageCode = (langCode: LanguageCode): string => {
+    const languageMap: Record<LanguageCode, string> = {
+      en: 'en-US',
+      hi: 'hi-IN',
+      te: 'te-IN',
+      ta: 'ta-IN',
+      mr: 'mr-IN',
+      bn: 'bn-IN',
+      kn: 'kn-IN',
+    };
+    return languageMap[langCode] || 'en-US';
+  };
+
   return (
     <div className="flex flex-col h-screen bg-[#efeae2]">
       <div className="bg-[#008069] text-white p-3 shadow-md flex items-center justify-between">
@@ -266,10 +286,52 @@ export default function ChatPage() {
             <p className="text-xs opacity-90">Online</p>
           </div>
         </div>
-        <LanguageSelector
-          selectedLanguage={selectedLanguage}
-          onLanguageChange={setSelectedLanguage}
-        />
+        <div className="flex items-center gap-2">
+          <Link to="/calculator">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              title="Eligibility Calculator"
+            >
+              <Calculator className="h-5 w-5" />
+            </Button>
+          </Link>
+          <Link to="/dashboard">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              title="Statistics Dashboard"
+            >
+              <BarChart3 className="h-5 w-5" />
+            </Button>
+          </Link>
+          <Link to="/history">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              title="Application History"
+            >
+              <History className="h-5 w-5" />
+            </Button>
+          </Link>
+          <Link to="/compare">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              title="Compare Schemes"
+            >
+              <GitCompare className="h-5 w-5" />
+            </Button>
+          </Link>
+          <LanguageSelector
+            selectedLanguage={selectedLanguage}
+            onLanguageChange={setSelectedLanguage}
+          />
+        </div>
       </div>
 
       <div 
@@ -336,6 +398,11 @@ export default function ChatPage() {
               onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
               placeholder="Type a message"
               className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 px-0"
+            />
+            <VoiceInput
+              onTranscript={handleVoiceTranscript}
+              language={getSpeechLanguageCode(selectedLanguage)}
+              disabled={isProcessing}
             />
             <Button
               variant="ghost"
