@@ -1,0 +1,263 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Check, Loader2, ArrowLeft } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { toast } from 'sonner';
+
+interface FormField {
+  id: string;
+  label: string;
+  value: string;
+  filled: boolean;
+}
+
+export default function ApplicationFormPage() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  
+  const [fields, setFields] = useState<FormField[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(-1);
+  const [isComplete, setIsComplete] = useState(false);
+  const [applicationId, setApplicationId] = useState('');
+  const [countdown, setCountdown] = useState(5);
+
+  useEffect(() => {
+    // Get data from URL params
+    const name = searchParams.get('name') || 'Rajesh Kumar';
+    const dob = searchParams.get('dob') || '15/03/1985';
+    const age = searchParams.get('age') || '39';
+    const gender = searchParams.get('gender') || 'Male';
+    const aadhaar = searchParams.get('aadhaar') || 'XXXX-XXXX-1234';
+    const address = searchParams.get('address') || '123 MG Road';
+    const state = searchParams.get('state') || 'Karnataka';
+    const district = searchParams.get('district') || 'Bangalore Urban';
+    const pincode = searchParams.get('pincode') || '560001';
+    const scheme = searchParams.get('scheme') || 'Government Scheme';
+
+    const formFields: FormField[] = [
+      { id: 'scheme', label: 'Scheme Name', value: scheme, filled: false },
+      { id: 'name', label: 'Full Name', value: name, filled: false },
+      { id: 'dob', label: 'Date of Birth', value: dob, filled: false },
+      { id: 'age', label: 'Age', value: `${age} years`, filled: false },
+      { id: 'gender', label: 'Gender', value: gender, filled: false },
+      { id: 'aadhaar', label: 'Aadhaar Number', value: aadhaar, filled: false },
+      { id: 'address', label: 'Address', value: address, filled: false },
+      { id: 'state', label: 'State', value: state, filled: false },
+      { id: 'district', label: 'District', value: district, filled: false },
+      { id: 'pincode', label: 'PIN Code', value: pincode, filled: false },
+      { id: 'mobile', label: 'Mobile Number', value: '+91 98765 43210', filled: false },
+      { id: 'email', label: 'Email Address', value: 'user@example.com', filled: false },
+    ];
+
+    setFields(formFields);
+    
+    // Start auto-filling after 1 second
+    setTimeout(() => {
+      setCurrentIndex(0);
+    }, 1000);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (currentIndex >= 0 && currentIndex < fields.length) {
+      const timer = setTimeout(() => {
+        setFields((prev) =>
+          prev.map((field, idx) =>
+            idx === currentIndex ? { ...field, filled: true } : field
+          )
+        );
+        setCurrentIndex((prev) => prev + 1);
+      }, 500);
+
+      return () => clearTimeout(timer);
+    } else if (currentIndex >= fields.length && !isComplete) {
+      // All fields filled, submit form
+      setTimeout(() => {
+        const appId = `APP${Date.now().toString().slice(-8)}`;
+        setApplicationId(appId);
+        setIsComplete(true);
+        toast.success('Application submitted successfully!');
+        
+        // Store application ID in localStorage for chat to retrieve
+        localStorage.setItem('lastApplicationId', appId);
+        localStorage.setItem('applicationComplete', 'true');
+      }, 1000);
+    }
+  }, [currentIndex, fields.length, isComplete]);
+
+  useEffect(() => {
+    if (isComplete && countdown > 0) {
+      const timer = setTimeout(() => {
+        setCountdown((prev) => prev - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    } else if (isComplete && countdown === 0) {
+      // Redirect back to chat
+      window.close(); // Try to close the tab
+      // If can't close (not opened by script), navigate back
+      setTimeout(() => {
+        navigate('/');
+      }, 100);
+    }
+  }, [isComplete, countdown, navigate]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+      <div className="bg-[#008069] text-white p-4 shadow-md">
+        <div className="max-w-4xl mx-auto flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate('/')}
+            className="text-white hover:bg-white/20"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-xl font-bold">Government Scheme Application</h1>
+            <p className="text-sm opacity-90">Automated Form Filling in Progress</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto p-6">
+        {!isComplete ? (
+          <Card className="shadow-xl border-2 border-primary/20">
+            <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10 border-b">
+              <CardTitle className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Loader2 className="h-6 w-6 text-primary animate-spin" />
+                </div>
+                <div>
+                  <div className="text-xl font-bold">Auto-Filling Application Form</div>
+                  <div className="text-sm text-muted-foreground font-normal">
+                    Please wait while we fill in your details...
+                  </div>
+                </div>
+              </CardTitle>
+            </CardHeader>
+
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                {fields.map((field, index) => (
+                  <div
+                    key={field.id}
+                    className={`p-4 rounded-lg border-2 transition-all duration-300 ${
+                      field.filled
+                        ? 'bg-green-50 border-green-300'
+                        : index === currentIndex
+                        ? 'bg-blue-50 border-blue-300 animate-pulse'
+                        : 'bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="flex-shrink-0">
+                        {field.filled ? (
+                          <div className="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center">
+                            <Check className="h-5 w-5 text-white" />
+                          </div>
+                        ) : index === currentIndex ? (
+                          <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center">
+                            <Loader2 className="h-4 w-4 text-white animate-spin" />
+                          </div>
+                        ) : (
+                          <div className="h-8 w-8 rounded-full bg-gray-300 border-2 border-gray-400" />
+                        )}
+                      </div>
+
+                      <div className="flex-1">
+                        <Label className="text-sm font-medium text-muted-foreground mb-1">
+                          {field.label}
+                        </Label>
+                        <Input
+                          value={field.filled || index === currentIndex ? field.value : ''}
+                          readOnly
+                          className={`mt-1 ${
+                            field.filled || index === currentIndex
+                              ? 'font-semibold'
+                              : 'text-transparent'
+                          }`}
+                        />
+                      </div>
+
+                      <div className="flex-shrink-0 w-20 text-right">
+                        {field.filled && (
+                          <span className="text-sm font-semibold text-green-600">Filled</span>
+                        )}
+                        {index === currentIndex && !field.filled && (
+                          <span className="text-sm font-semibold text-blue-600">Filling...</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="flex items-center gap-2 text-sm text-blue-700">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>
+                    Filling field {Math.min(currentIndex + 1, fields.length)} of {fields.length}...
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card className="shadow-xl border-2 border-green-300">
+            <CardHeader className="bg-gradient-to-r from-green-50 to-green-100 border-b">
+              <CardTitle className="flex items-center gap-3">
+                <div className="h-12 w-12 rounded-full bg-green-500 flex items-center justify-center">
+                  <Check className="h-7 w-7 text-white" />
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-green-700">Application Submitted!</div>
+                  <div className="text-sm text-muted-foreground font-normal">
+                    Your application has been successfully submitted
+                  </div>
+                </div>
+              </CardTitle>
+            </CardHeader>
+
+            <CardContent className="p-8">
+              <div className="text-center space-y-6">
+                <div className="p-6 bg-green-50 rounded-lg border-2 border-green-200">
+                  <div className="text-sm text-muted-foreground mb-2">Application ID</div>
+                  <div className="text-3xl font-bold text-green-700 tracking-wider">
+                    {applicationId}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">
+                    Please save this Application ID for future reference.
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    You will receive updates on your registered mobile number and email.
+                  </p>
+                </div>
+
+                <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <div className="flex items-center justify-center gap-2 text-sm text-blue-700">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Redirecting back to chat in {countdown} seconds...</span>
+                  </div>
+                </div>
+
+                <Button
+                  onClick={() => navigate('/')}
+                  size="lg"
+                  className="w-full"
+                >
+                  Return to Chat Now
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}

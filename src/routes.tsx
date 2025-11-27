@@ -1,4 +1,5 @@
 import ChatPage from './pages/ChatPage';
+import ApplicationFormPage from './pages/ApplicationFormPage';
 import type { ReactNode } from 'react';
 
 interface RouteConfig {
@@ -13,6 +14,11 @@ const routes: RouteConfig[] = [
     name: 'Chat',
     path: '/',
     element: <ChatPage />
+  },
+  {
+    name: 'Application Form',
+    path: '/application-form',
+    element: <ApplicationFormPage />
   }
 ];
 

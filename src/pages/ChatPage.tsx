@@ -13,7 +13,6 @@ import LanguageSelector from '@/components/chat/LanguageSelector';
 import SchemeCard from '@/components/chat/SchemeCard';
 import ProfileCard from '@/components/chat/ProfileCard';
 import ApplicationProgress from '@/components/chat/ApplicationProgress';
-import FormFillingAnimation from '@/components/chat/FormFillingAnimation';
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -25,7 +24,6 @@ export default function ChatPage() {
   const [recommendedSchemes, setRecommendedSchemes] = useState<Scheme[]>([]);
   const [selectedScheme, setSelectedScheme] = useState<Scheme | null>(null);
   const [applicationProgress, setApplicationProgress] = useState(0);
-  const [showFormFilling, setShowFormFilling] = useState(false);
   
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -154,29 +152,55 @@ export default function ChatPage() {
     addBotMessage(getTranslation('applicationProcessing', selectedLanguage));
     
     setTimeout(() => {
-      setShowFormFilling(true);
-    }, 1000);
-  };
-
-  const handleFormFillingComplete = () => {
-    setShowFormFilling(false);
-    
-    let progress = 0;
-    const interval = setInterval(() => {
-      progress += 25;
-      setApplicationProgress(progress);
-      
-      if (progress >= 100) {
-        clearInterval(interval);
+      if (userProfile) {
+        // Build URL with query parameters
+        const params = new URLSearchParams({
+          name: userProfile.name,
+          dob: userProfile.dob,
+          age: userProfile.age.toString(),
+          gender: userProfile.gender,
+          aadhaar: userProfile.maskedAadhaar,
+          address: userProfile.address,
+          state: userProfile.state,
+          district: userProfile.district,
+          pincode: userProfile.pincode,
+          scheme: scheme.nameTranslations[selectedLanguage],
+        });
+        
+        // Open application form in new tab
+        const formUrl = `/application-form?${params.toString()}`;
+        window.open(formUrl, '_blank');
+        
+        addBotMessage('Opening application form in new tab...');
+        
+        // Start listening for completion
+        const checkInterval = setInterval(() => {
+          const isComplete = localStorage.getItem('applicationComplete');
+          const appId = localStorage.getItem('lastApplicationId');
+          
+          if (isComplete === 'true' && appId) {
+            clearInterval(checkInterval);
+            
+            // Clear the flags
+            localStorage.removeItem('applicationComplete');
+            localStorage.removeItem('lastApplicationId');
+            
+            // Show completion message
+            setTimeout(() => {
+              addBotMessage(getTranslation('applicationComplete', selectedLanguage));
+              addBotMessage(`${getTranslation('applicationId', selectedLanguage)}: ${appId}`);
+              setConversationState('application_complete');
+              toast.success('Application submitted successfully!');
+            }, 500);
+          }
+        }, 1000);
+        
+        // Stop checking after 5 minutes
         setTimeout(() => {
-          const applicationId = `APP${Date.now().toString().slice(-8)}`;
-          addBotMessage(getTranslation('applicationComplete', selectedLanguage));
-          addBotMessage(`${getTranslation('applicationId', selectedLanguage)}: ${applicationId}`);
-          setConversationState('application_complete');
-          setApplicationProgress(0);
-        }, 500);
+          clearInterval(checkInterval);
+        }, 300000);
       }
-    }, 600);
+    }, 1000);
   };
 
   const handleQuickReply = (action: string) => {
@@ -241,20 +265,7 @@ export default function ChatPage() {
             </div>
           ))}
           
-          {showFormFilling && userProfile && selectedScheme && (
-            <div className="flex justify-start mb-2">
-              <div className="max-w-[85%] xl:max-w-[70%]">
-                <FormFillingAnimation
-                  data={userProfile}
-                  schemeName={selectedScheme.nameTranslations[selectedLanguage]}
-                  language={selectedLanguage}
-                  onComplete={handleFormFillingComplete}
-                />
-              </div>
-            </div>
-          )}
-          
-          {applicationProgress > 0 && !showFormFilling && (
+          {applicationProgress > 0 && (
             <div className="flex justify-start mb-2">
               <div className="max-w-[85%] xl:max-w-[70%]">
                 <ApplicationProgress progress={applicationProgress} language={selectedLanguage} />
