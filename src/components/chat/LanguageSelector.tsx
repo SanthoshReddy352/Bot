@@ -19,7 +19,7 @@ export default function LanguageSelector({ selectedLanguage, onLanguageChange }:
     <div className="flex items-center gap-2">
       <Languages className="h-5 w-5" />
       <Select value={selectedLanguage} onValueChange={(value) => onLanguageChange(value as LanguageCode)}>
-        <SelectTrigger className="w-40 bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground">
+        <SelectTrigger className="w-32 bg-white/10 border-white/20 text-white hover:bg-white/20">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

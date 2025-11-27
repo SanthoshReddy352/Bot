@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Upload, Loader2 } from 'lucide-react';
+import { Send, Upload, Loader2, Paperclip, Smile } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -13,6 +13,7 @@ import LanguageSelector from '@/components/chat/LanguageSelector';
 import SchemeCard from '@/components/chat/SchemeCard';
 import ProfileCard from '@/components/chat/ProfileCard';
 import ApplicationProgress from '@/components/chat/ApplicationProgress';
+import FormFillingAnimation from '@/components/chat/FormFillingAnimation';
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -24,6 +25,7 @@ export default function ChatPage() {
   const [recommendedSchemes, setRecommendedSchemes] = useState<Scheme[]>([]);
   const [selectedScheme, setSelectedScheme] = useState<Scheme | null>(null);
   const [applicationProgress, setApplicationProgress] = useState(0);
+  const [showFormFilling, setShowFormFilling] = useState(false);
   
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -151,9 +153,17 @@ export default function ChatPage() {
     
     addBotMessage(getTranslation('applicationProcessing', selectedLanguage));
     
+    setTimeout(() => {
+      setShowFormFilling(true);
+    }, 1000);
+  };
+
+  const handleFormFillingComplete = () => {
+    setShowFormFilling(false);
+    
     let progress = 0;
     const interval = setInterval(() => {
-      progress += 20;
+      progress += 25;
       setApplicationProgress(progress);
       
       if (progress >= 100) {
@@ -166,7 +176,7 @@ export default function ChatPage() {
           setApplicationProgress(0);
         }, 500);
       }
-    }, 800);
+    }, 600);
   };
 
   const handleQuickReply = (action: string) => {
@@ -194,11 +204,16 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
-      <div className="bg-primary text-primary-foreground p-4 shadow-md flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold">Government Scheme Assistant</h1>
-          <p className="text-sm opacity-90">AI-Powered Recommendation System</p>
+    <div className="flex flex-col h-screen bg-[#efeae2]">
+      <div className="bg-[#008069] text-white p-3 shadow-md flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-semibold">
+            🤖
+          </div>
+          <div>
+            <h1 className="text-base font-semibold">Government Scheme Assistant</h1>
+            <p className="text-xs opacity-90">Online</p>
+          </div>
         </div>
         <LanguageSelector
           selectedLanguage={selectedLanguage}
@@ -206,8 +221,15 @@ export default function ChatPage() {
         />
       </div>
 
-      <ScrollArea className="flex-1 p-4" ref={scrollRef}>
-        <div className="max-w-4xl mx-auto space-y-4">
+      <div 
+        className="flex-1 overflow-y-auto p-4 space-y-1"
+        ref={scrollRef}
+        style={{
+          backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'100\' height=\'100\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M0 0h100v100H0z\' fill=\'%23e5ddd5\'/%3E%3Cpath d=\'M20 10h60v2H20zm0 20h40v2H20zm0 20h50v2H20z\' fill=\'%23d1c7ba\' opacity=\'.1\'/%3E%3C/svg%3E")',
+          backgroundSize: '300px 300px',
+        }}
+      >
+        <div className="max-w-4xl mx-auto">
           {messages.map((message) => (
             <div key={message.id}>
               <ChatBubble
@@ -219,14 +241,31 @@ export default function ChatPage() {
             </div>
           ))}
           
-          {applicationProgress > 0 && (
-            <ApplicationProgress progress={applicationProgress} language={selectedLanguage} />
+          {showFormFilling && userProfile && selectedScheme && (
+            <div className="flex justify-start mb-2">
+              <div className="max-w-[85%] xl:max-w-[70%]">
+                <FormFillingAnimation
+                  data={userProfile}
+                  schemeName={selectedScheme.nameTranslations[selectedLanguage]}
+                  language={selectedLanguage}
+                  onComplete={handleFormFillingComplete}
+                />
+              </div>
+            </div>
+          )}
+          
+          {applicationProgress > 0 && !showFormFilling && (
+            <div className="flex justify-start mb-2">
+              <div className="max-w-[85%] xl:max-w-[70%]">
+                <ApplicationProgress progress={applicationProgress} language={selectedLanguage} />
+              </div>
+            </div>
           )}
         </div>
-      </ScrollArea>
+      </div>
 
-      <div className="border-t bg-background p-4">
-        <div className="max-w-4xl mx-auto flex gap-2">
+      <div className="bg-[#f0f2f5] p-2 border-t border-gray-300">
+        <div className="max-w-4xl mx-auto flex items-center gap-2">
           <input
             ref={fileInputRef}
             type="file"
@@ -238,29 +277,43 @@ export default function ChatPage() {
           
           {conversationState === 'awaiting_document' && (
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon"
               onClick={() => fileInputRef.current?.click()}
               disabled={isProcessing}
+              className="rounded-full hover:bg-gray-200"
             >
               {isProcessing ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-5 w-5 animate-spin text-gray-600" />
               ) : (
-                <Upload className="h-4 w-4" />
+                <Paperclip className="h-5 w-5 text-gray-600" />
               )}
             </Button>
           )}
           
-          <Input
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-            placeholder="Type a message..."
-            className="flex-1"
-          />
+          <div className="flex-1 bg-white rounded-full flex items-center px-4 py-2 shadow-sm">
+            <Input
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+              placeholder="Type a message"
+              className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 px-0"
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full hover:bg-transparent"
+            >
+              <Smile className="h-5 w-5 text-gray-600" />
+            </Button>
+          </div>
           
-          <Button onClick={handleSendMessage} size="icon">
-            <Send className="h-4 w-4" />
+          <Button 
+            onClick={handleSendMessage} 
+            size="icon"
+            className="rounded-full bg-[#008069] hover:bg-[#017561] h-12 w-12"
+          >
+            <Send className="h-5 w-5" />
           </Button>
         </div>
       </div>
