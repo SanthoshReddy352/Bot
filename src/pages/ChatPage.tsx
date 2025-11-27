@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Upload, Loader2, Paperclip, Smile, BarChart3, History, GitCompare, Calculator, RotateCcw } from 'lucide-react';
+import { Send, Upload, Loader2, Paperclip, Smile, BarChart3, History, GitCompare, Calculator, RotateCcw, Search, Star, Bell } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -372,6 +372,36 @@ export default function ChatPage() {
               title="Eligibility Calculator"
             >
               <Calculator className="h-5 w-5" />
+            </Button>
+          </Link>
+          <Link to="/search">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              title="Search Schemes"
+            >
+              <Search className="h-5 w-5" />
+            </Button>
+          </Link>
+          <Link to="/favorites">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              title="Favorite Schemes"
+            >
+              <Star className="h-5 w-5" />
+            </Button>
+          </Link>
+          <Link to="/notifications">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              title="Notifications"
+            >
+              <Bell className="h-5 w-5" />
             </Button>
           </Link>
           <Link to="/dashboard">

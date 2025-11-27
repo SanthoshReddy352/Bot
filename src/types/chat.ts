@@ -40,6 +40,19 @@ export interface AadhaarData {
   pincode: string;
 }
 
+export type SchemeCategory = 
+  | 'Health'
+  | 'Education'
+  | 'Agriculture'
+  | 'Women & Child'
+  | 'Employment'
+  | 'Housing'
+  | 'Social Welfare'
+  | 'Financial'
+  | 'Energy'
+  | 'Pension'
+  | 'Savings';
+
 export interface Scheme {
   id: string;
   name: string;
@@ -55,9 +68,11 @@ export interface Scheme {
   };
   benefits: string;
   benefitsTranslations: Record<LanguageCode, string>;
-  category: string;
+  category: SchemeCategory;
   department: string;
   applicationUrl?: string;
+  requiredDocuments?: string[];
+  isFavorite?: boolean;
 }
 
 export interface UserProfile {

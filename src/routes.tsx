@@ -4,6 +4,9 @@ import DashboardPage from './pages/DashboardPage';
 import HistoryPage from './pages/HistoryPage';
 import ComparisonPage from './pages/ComparisonPage';
 import CalculatorPage from './pages/CalculatorPage';
+import SearchPage from './pages/SearchPage';
+import FavoritesPage from './pages/FavoritesPage';
+import NotificationsPage from './pages/NotificationsPage';
 import type { ReactNode } from 'react';
 
 interface RouteConfig {
@@ -23,6 +26,21 @@ const routes: RouteConfig[] = [
     name: 'Dashboard',
     path: '/dashboard',
     element: <DashboardPage />
+  },
+  {
+    name: 'Search',
+    path: '/search',
+    element: <SearchPage />
+  },
+  {
+    name: 'Favorites',
+    path: '/favorites',
+    element: <FavoritesPage />
+  },
+  {
+    name: 'Notifications',
+    path: '/notifications',
+    element: <NotificationsPage />
   },
   {
     name: 'History',

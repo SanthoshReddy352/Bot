@@ -1,12 +1,14 @@
-# AI-Powered Scheme Recommendation Chat System Requirements Document (Gemini-Enhanced Version)
+# AI-Powered Scheme Recommendation Chat System Requirements Document (Enhanced Version)
 
 ## 1. Application Name
 AI-Powered Scheme Recommendation Chat System (SchemeSahayak AI)
 
 ## 2. Application Description
-An award-winning AI-driven conversational web application powered by Google Gemini API that democratizes access to government schemes through intelligent multilingual chat interface. Users can upload mock Aadhaar ID documents for instant OCR-based demographic extraction, receive personalized scheme recommendations powered by machine learning, and experience automated application workflows. The system features Gemini-powered conversational AI, voice input, accessibility compliance, real-time analytics dashboard, and offline capability - designed to bridge the digital divide and maximize social impact across India's diverse linguistic landscape.
-\n## 3. Core Features
-\n### 3.1 Gemini-Powered Conversational AI (ENHANCED)
+An award-winning AI-driven conversational web application powered by Google Gemini API that democratizes access to government schemes through intelligent multilingual chat interface. Users can upload mockAadhaar ID documents for instant OCR-based demographic extraction, receive personalized scheme recommendations powered by machine learning, and experience automated application workflows. The system features Gemini-powered conversational AI, voice input, accessibility compliance, real-time analytics dashboard, offline capability, SMS notifications, community forum, and personalized user dashboard - designed to bridge the digital divide and maximize social impact across India's diverse linguistic landscape.
+
+## 3. Core Features
+
+### 3.1 Gemini-Powered Conversational AI (ENHANCED)
 - **Google Gemini API Integration** with provided API key: AIzaSyBM2IiYGOYoqj-NzBDPS0gq8sjeUUP-Uzk
 - **Advanced natural language understanding** for context-aware responses
 - **Multi-turn conversation handling** with conversation history tracking
@@ -41,8 +43,7 @@ An award-winning AI-driven conversational web application powered by Google Gemi
 ### 3.4 Intelligent Scheme Recommendation Engine
 - **Machine learning-based ranking algorithm** considering:
   - Age, gender, marital status\n  - Location (state, district, urban/rural classification)
-  - Income level, caste category
-  - Education level, occupation
+  - Income level, caste category\n  - Education level, occupation
   - Family composition
   - Historical application success rates
 - **Gemini-powered recommendation explanations** in natural language
@@ -117,7 +118,78 @@ An award-winning AI-driven conversational web application powered by Google Gemi
 - **Error handling** with helpful suggestions
 - **Fallback to human support** option when Gemini cannot provide adequate response
 
-## 4. Technical Implementation
+### 3.12 SMS Notification System (NEW)
+- **Automated SMS alerts** for:\n  - Application submission confirmation with application ID
+  - Application status updates (under review, approved, rejected)
+  - New scheme recommendations matching user profile
+  - Upcoming application deadlines
+  - Document verification reminders
+- **Multi-language SMS support** in user's preferred language
+- **SMS gateway integration** with Twilio or similar service
+- **Opt-in/opt-out mechanism** for SMS notifications
+- **SMS delivery tracking** and retry logic for failed messages
+- **Rate limiting** to prevent SMS spam
+
+### 3.13 Community Forum & Support (NEW)
+- **Discussion board** for users to share experiences and ask questions
+- **Topic categories**: Scheme discussions, Application tips, Success stories, Technical support
+- **Threaded conversations** with upvote/downvote functionality
+- **Verified user badges** for successful applicants
+- **Moderator tools** for content management
+- **Search functionality** to find relevant discussions
+- **Notification system** for replies and mentions
+- **Multilingual support** with automatic translation
+- **Anonymous posting option** for privacy-sensitive queries
+
+### 3.14 Personalized User Dashboard (NEW)
+- **Profile overview** showing:
+  - Completed profile percentage
+  - Total schemes explored
+  - Applications submitted and their status
+  - Achievement badges earned
+- **Saved schemes** for later review
+- **Application history timeline** with status tracking
+- **Recommended schemes widget** with refresh option
+- **Quick actions**: Upload documents, Start new application, View notifications
+- **Personalized insights**: Best time to apply, Success rate trends, Popular schemes in your area
+- **Document vault** for securely storing uploaded documents (encrypted, auto-delete after 30 days)
+- **Calendar integration** showing application deadlines and important dates
+
+### 3.15 Scheme Comparison History (NEW)
+- **Save comparison results** for future reference
+- **Comparison history log** showing previously compared schemes
+- **Export comparison** as PDF or shareable link
+- **Side-by-side comparison view** with customizable parameters:\n  - Eligibility criteria\n  - Benefit amount
+  - Application process complexity
+  - Success rate
+  - Processing time
+- **Highlight differences** between schemes automatically
+\n### 3.16 Government Portal Integration (NEW)
+- **Direct links** to official government scheme portals
+- **Real-time scheme data sync** from government APIs (where available)
+- **Application status verification** through government portal integration
+- **Document verification** via DigiLocker integration
+- **e-Sign integration** for digital signature on applications
+- **Unified login** with government SSO (Single Sign-On) where supported
+\n### 3.17 Video Tutorial Library (NEW)
+- **Step-by-step video guides** for:\n  - How to use the platform
+  - Document preparation tips
+  - Application filling best practices
+  - Understanding eligibility criteria
+- **Multilingual video content** with subtitles\n- **Interactive video player** with chapter markers
+- **Video search** by topic or scheme name
+- **User-generated content** section for community tutorials
+
+### 3.18 Smart Reminders & Alerts (NEW)
+- **Intelligent reminder system** for:
+  - Incomplete applications
+  - Expiring documents
+  - Upcoming deadlines
+  - Profile updates needed
+- **Customizable alert preferences** (email, SMS, push notification, in-app)
+- **Smart scheduling** based on user activity patterns
+- **Snooze and dismiss** options for reminders
+\n## 4. Technical Implementation
 
 ### 4.1 Frontend Technology\n- **React 18 with TypeScript** for type safety
 - **Next.js 14** with App Router for SSR and SEO\n- **Tailwind CSS + shadcn/ui** for consistent design system
@@ -130,7 +202,8 @@ An award-winning AI-driven conversational web application powered by Google Gemi
 ### 4.2 Backend Architecture
 - **Node.js 20+ Express** with TypeScript
 - **RESTful API** with OpenAPI documentation
-- **WebSocket** for real-time updates\n- **Google Gemini API integration** with proper error handling and retry logic
+- **WebSocket** for real-time updates
+- **Google Gemini API integration** with proper error handling and retry logic
 - API endpoints:\n  - POST /upload-aadhaar\n  - POST /extract (with confidence scoring)
   - GET /recommend?profileId=... (ML-powered)
   - POST /apply-demo\n  - GET /task-status/:id
@@ -142,7 +215,10 @@ An award-winning AI-driven conversational web application powered by Google Gemi
   - POST /feedback
   - POST /chat/gemini (Gemini API proxy endpoint)
   - GET /chat/history/:sessionId
-- **Rate limiting** and **request throttling**
+  - POST /sms/send (SMS notification endpoint)
+  - GET /forum/topics (Community forum endpoints)
+  - POST /forum/post\n  - GET /dashboard/user/:userId (User dashboard endpoint)
+  - GET /comparison/history/:userId\n  - POST /reminders/set\n- **Rate limiting** and **request throttling**
 - **Caching layer** with Redis for Gemini responses
 - **Queue system** with Bull for background jobs
 \n### 4.3 Gemini API Configuration
@@ -178,11 +254,13 @@ An award-winning AI-driven conversational web application powered by Google Gemi
 - **Document quality assessment**: CNN-based image classifier
 - **Chatbot NLU**: Google Gemini API with custom system instructions
 - **Model versioning** with MLflow\n- **A/B testing framework** for model comparison
-
-### 4.6 Data Storage\n- **PostgreSQL** for:\n  - Mock scheme dataset (500+ schemes)
+\n### 4.6 Data Storage\n- **PostgreSQL** for:\n  - Mock scheme dataset (500+ schemes)
   - User profiles (anonymized)
   - Application history\n  - Analytics data
   - Gemini conversation logs (anonymized)
+  - Forum posts and comments
+  - User dashboard data
+  - Comparison history
 - **Redis** for:
   - Session management
   - Caching frequently accessed schemes
@@ -191,18 +269,18 @@ An award-winning AI-driven conversational web application powered by Google Gemi
 - **MongoDB** for:
   - Chat conversation logs
   - Unstructured feedback data
-- **S3-compatible storage** for temporarydocument storage
+  - SMS delivery logs
+- **S3-compatible storage** for temporarydocument storage and video tutorials
 
 ### 4.7 DevOps & Monitoring
 - **Docker containerization** with multi-stage builds
-- **CI/CD pipeline** with GitHub Actions\n- **Kubernetes deployment** for scalability
+- **CI/CD pipeline** with GitHub Actions
+- **Kubernetes deployment** for scalability
 - **Prometheus + Grafana** for monitoring
 - **Sentry** for error tracking
 - **Load testing** with k6
-- **Automated testing**: Jest (unit), Cypress (E2E)
-- **Gemini API monitoring**: Track response times, error rates, and token usage
-
-## 5. Enhanced User Workflow
+- **Automated testing**: Jest (unit), Cypress (E2E)\n- **Gemini API monitoring**: Track response times, error rates, and token usage
+\n## 5. Enhanced User Workflow
 1. User opens chat interface and selects preferred language (or uses voice)\n2. **Gemini-powered AI chatbot greets with personalized message** and explains features with interactive tutorial
 3. System auto-detects language from user messages with confidence display
 4. User uploads mock Aadhaar image (with quality check feedback)
@@ -211,15 +289,17 @@ An award-winning AI-driven conversational web application powered by Google Gemi
 7. **Gemini asks intelligent clarifying questions** to complete profile (income, education, etc.) in natural conversation
 8. **ML-powered recommendation engine** suggests top 5 eligible schemes with match percentage\n9. **Gemini provides natural language explanations** for each recommendation
 10. **User compares schemes** side-by-side and asks Gemini questions about specific schemes
-11. User selects scheme to apply\n12. **System opens application form in new browser tab** with pre-filled data
-13. **Automated workflow demonstrates smart form auto-fill with real-time validation**
-14. **User reviews and submits** withdocument attachments
-15. **Upon successful submission, browser tab automatically redirects back to WhatsApp chat interface**
-16. **Gemini congratulates user** and displays mock application ID with QR code, receipt download, and next steps
-17. **User receives achievement badge** and can share success on social media
-18. **Gemini sends follow-up reminders** for application status checking with personalized messages
-
-## 6. Performance Requirements
+11. **User saves comparison for future reference** in comparison history
+12. User selects scheme to apply\n13. **System opens application form in new browser tab** with pre-filled data
+14. **Automated workflow demonstrates smart form auto-fill with real-time validation**
+15. **User reviews and submits** withdocument attachments
+16. **Upon successful submission, browser tab automatically redirects back to WhatsApp chat interface**
+17. **Gemini congratulates user** and displays mock application ID with QR code, receipt download, and next steps
+18. **User receives SMS confirmation** with application ID and tracking link
+19. **User receives achievement badge** and can share success on social media
+20. **User accesses personalized dashboard** to track application status\n21. **Gemini sends follow-up reminders** for application status checking with personalized messages
+22. **User participates in community forum** to share experience and help others
+\n## 6. Performance Requirements
 - OCR + extraction: < 3 seconds (95% accuracy)
 - Language detection: < 100ms
 - Translation processing: < 200ms
@@ -232,11 +312,11 @@ An award-winning AI-driven conversational web application powered by Google Gemi
 - **API response time**: < 300ms (p95)\n- **Uptime**: 99.9% SLA
 - **Concurrent users**: Support1000+ simultaneous sessions
 - **Gemini API availability**: 99.5% with fallback mechanisms
-
-## 7. Design Style\n- **Color scheme**: Accessible blue (#0066CC) and white palette with green (#28A745) accents for success states, orange (#FF9800) for warnings, maintaining government portal aesthetic while ensuring WCAG AA contrast ratios (4.5:1 minimum)
-- **Layout**: WhatsApp-inspired chat interface with left-aligned bot messages (with Gemini avatar) and right-aligned user messages (with timestamp), card-based scheme display with hover effects, sticky header with language selector and profile icon\n- **Visual elements**: Rounded corners (12px radius for cards, 20px for chat bubbles), layered shadows for depth (02px 8px rgba(0,0,0,0.1)), clean sans-serif typography (Inter font family), animated language selector dropdown in header, progress indicators with gradient fills, micro-interactions on button clicks
+- **SMS delivery**: < 5 seconds
+- **Dashboard load time**: < 1 second
+\n## 7. Design Style\n- **Color scheme**: Accessible blue (#0066CC) and white palette with green (#28A745) accents for success states, orange (#FF9800) for warnings, maintaining government portal aesthetic while ensuring WCAG AA contrast ratios (4.5:1 minimum)\n- **Layout**: WhatsApp-inspired chat interface with left-aligned bot messages (with Gemini avatar) and right-aligned user messages (with timestamp), card-based scheme display with hover effects, sticky header with language selector and profile icon, sidebar navigation for dashboard and forum\n- **Visual elements**: Rounded corners (12px radius for cards, 20px for chat bubbles), layered shadows for depth (02px 8px rgba(0,0,0,0.1)), clean sans-serif typography (Inter font family), animated language selector dropdown in header, progress indicators with gradient fills, micro-interactions on button clicks
 - **Interactive feedback**: Typing indicators with animated dots (showing 'Gemini is thinking...'), message delivery status (sent/delivered/read), smooth transitions (300ms ease-in-out) between conversation states, skeleton loaders for content, toast notifications for actions, confetti animation on successful submission
-- **Responsive design**: Mobile-first approach (320px minimum width) with tablet (768px) and desktop (1024px) breakpoints, touch-friendly tap targets (44px minimum), collapsible sidebar for analytics dashboard\n- **Accessibility**: High contrast mode toggle, focus indicators (2px solid outline), skip-to-content link, ARIA labels for screen readers, keyboard shortcuts (Alt+L for language, Alt+V for voice)\n- **Animations**: Fade-in for messages, slide-up for modals, pulse effect for notifications, smooth scroll behavior, reduced motion support for accessibility
+- **Responsive design**: Mobile-first approach (320px minimum width) with tablet (768px) and desktop (1024px) breakpoints, touch-friendly tap targets (44px minimum), collapsible sidebar for analytics dashboard\n- **Accessibility**: High contrast mode toggle, focus indicators (2px solid outline), skip-to-content link, ARIA labels for screen readers, keyboard shortcuts (Alt+L for language, Alt+V for voice, Alt+D for dashboard)\n- **Animations**: Fade-in for messages, slide-up for modals, pulse effect for notifications, smooth scroll behavior, reduced motion support for accessibility
 
 ## 8. Social Impact & Innovation Highlights
 - **AI-powered assistance**: Google Gemini integration for natural, context-aware conversations
@@ -246,18 +326,21 @@ An award-winning AI-driven conversational web application powered by Google Gemi
 - **Offline-first**: PWA enabling access in low-connectivity areas
 - **Transparency**: Explainable AI showing recommendation reasoning in natural language
 - **Scalability**: Cloud-native architecture supporting millions of users
+- **Community empowerment**: Forum for peer support and knowledge sharing
+- **Multi-channel engagement**: SMS, web, and push notifications for maximum reach
 - **Open innovation**: Potential for open-source release post-hackathon
 
 ## 9. Hackathon Presentation Strategy
 - **Live demo**: Show complete user journey from upload to application submission in< 3 minutes with Gemini-powered conversations
 - **Gemini showcase**: Demonstrate natural language understanding, context awareness, and multilingual capabilities
+- **New features highlight**: Showcase SMS notifications, community forum, personalized dashboard, and comparison history
 - **Impact metrics**: Display real-time analytics dashboard with simulated usage data including Gemini API metrics
-- **Technical depth**: Highlight Gemini integration, ML models, ensemble OCR, and PWA architecture
-- **Social impact**: Emphasize accessibility features and digital inclusion mission
+- **Technical depth**: Highlight Gemini integration, ML models, ensemble OCR, PWA architecture, and new integrations
+- **Social impact**: Emphasize accessibility features, digital inclusion mission, and community empowerment
 - **Scalability proof**: Show load testing results and Kubernetes deployment
-- **Innovation showcase**: Demonstrate voice input, offline mode, and Gemini-powered explainable AI
+- **Innovation showcase**: Demonstrate voice input, offline mode, Gemini-powered explainable AI, and government portal integration
 - **Code quality**: Present clean architecture, test coverage (>80%), and documentation
-- **Future roadmap**: Mention blockchain for application tracking, regional language expansion, and government partnership potential
+- **Future roadmap**: Mention blockchain for application tracking, regional language expansion, government partnership potential, and AI-powered fraud detection
 
 ## 10. Competitive Advantages
 - **Google Gemini integration**: State-of-the-art conversational AI for superior user experience
@@ -270,10 +353,11 @@ An award-winning AI-driven conversational web application powered by Google Gemi
 - **Technically sophisticated**: Modern stack with Gemini AI/ML integration
 - **Scalable architecture**: Cloud-native design for millions of users
 - **Privacy-focused**: Zero data retention with end-to-end encryption and secure API management
-
-## 11. Gemini API Implementation Details
-
-### 11.1 API Integration Architecture
+- **Community-driven**: Forum for peer support and knowledge sharing
+- **Multi-channel**: SMS, web, and push notifications for comprehensive engagement
+- **Government integration**: Direct links and data sync with official portals
+\n## 11. Gemini API Implementation Details
+\n### 11.1 API Integration Architecture
 - **Backend proxy service** to securely handle Gemini API calls
 - **Request/response logging** for debugging and analytics
 - **Rate limiting** to prevent API quota exhaustion
