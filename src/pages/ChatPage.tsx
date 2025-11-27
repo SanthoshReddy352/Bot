@@ -9,6 +9,7 @@ import type { ChatMessage, LanguageCode, ConversationState, AadhaarData, Scheme 
 import { SUPPORTED_LANGUAGES, getTranslation } from '@/data/languages';
 import { GOVERNMENT_SCHEMES, filterSchemesByEligibility } from '@/data/schemes';
 import { extractAadhaarData } from '@/services/ocrService';
+import { generateChatResponse } from '@/services/gemini';
 import ChatBubble from '@/components/chat/ChatBubble';
 import LanguageSelector from '@/components/chat/LanguageSelector';
 import SchemeCard from '@/components/chat/SchemeCard';
@@ -225,154 +226,80 @@ export default function ChatPage() {
     }
   };
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
     
     addUserMessage(inputValue);
-    const userText = inputValue.toLowerCase().trim();
+    const userText = inputValue.trim();
     setInputValue('');
     
-    // Process user input based on conversation state
-    setTimeout(() => {
-      processUserInput(userText);
+    // Show typing indicator
+    setIsProcessing(true);
+    
+    // Process user input with Gemini AI
+    setTimeout(async () => {
+      await processUserInputWithGemini(userText);
+      setIsProcessing(false);
     }, 500);
   };
 
-  const processUserInput = (userText: string) => {
-    // Check for restart keywords
-    if (userText.includes('restart') || userText.includes('start over') || userText.includes('reset')) {
+  const processUserInputWithGemini = async (userText: string) => {
+    // Check for restart keywords first
+    if (userText.toLowerCase().includes('restart') || userText.toLowerCase().includes('start over') || userText.toLowerCase().includes('reset')) {
       restartConversation();
       return;
     }
 
-    // Check for help keywords
-    if (userText.includes('help') || userText === '?') {
+    // Special handling for scheme-related actions
+    const lowerText = userText.toLowerCase();
+    
+    // If user says "yes" or "show schemes" after profile extraction
+    if (conversationState === 'showing_profile' && 
+        (lowerText.includes('yes') || lowerText.includes('show') || lowerText.includes('find') || lowerText.includes('scheme'))) {
+      
       addBotMessage(
-        getTranslation('help', selectedLanguage) || 
-        'I can help you find government schemes! You can:\n• Upload your Aadhaar card\n• Ask about schemes\n• Check eligibility\n• Apply for schemes\n\nType "restart" to start over.'
+        getTranslation('searchingSchemes', selectedLanguage) || 
+        'Let me find government schemes that match your profile...'
       );
+      
+      if (userProfile) {
+        setTimeout(() => {
+          const schemes = filterSchemesByEligibility(
+            GOVERNMENT_SCHEMES,
+            userProfile.age,
+            userProfile.gender,
+            userProfile.state
+          );
+          setRecommendedSchemes(schemes);
+          setConversationState('showing_schemes');
+          
+          addBotMessage(
+            getTranslation('schemesFound', selectedLanguage) || 
+            `Great! I found ${schemes.length} schemes you're eligible for. Take a look below and click "Apply Now" on any scheme you're interested in.`
+          );
+        }, 1000);
+      }
       return;
     }
 
-    // Process based on conversation state
-    switch (conversationState) {
-      case 'welcome':
-      case 'language_selection':
-        // User is greeting or asking questions
-        if (userText.includes('hello') || userText.includes('hi') || userText.includes('hey')) {
-          addBotMessage(
-            getTranslation('greeting', selectedLanguage) || 
-            'Hello! I\'m here to help you find government schemes you\'re eligible for. To get started, please upload your Aadhaar card or tell me about yourself (age, gender, state).'
-          );
-        } else {
-          addBotMessage(
-            getTranslation('uploadPrompt', selectedLanguage) || 
-            'To find the best schemes for you, please upload your Aadhaar card using the attachment button, or tell me your age, gender, and state.'
-          );
-        }
-        break;
+    // Generate AI response using Gemini
+    try {
+      const context = {
+        conversationState,
+        userProfile,
+        recommendedSchemes,
+        selectedScheme,
+        language: selectedLanguage,
+        recentMessages: messages.slice(-5), // Last 5 messages for context
+      };
 
-      case 'awaiting_document':
-        // User is asking about the process
-        addBotMessage(
-          getTranslation('uploadInstructions', selectedLanguage) || 
-          'Please click the attachment button (📎) below and upload a photo of your Aadhaar card. I\'ll extract your information automatically to find matching schemes.'
-        );
-        break;
-
-      case 'showing_profile':
-        // User might be asking about schemes or wanting to proceed
-        if (userText.includes('scheme') || userText.includes('benefit') || userText.includes('show') || userText.includes('find') || userText.includes('yes')) {
-          addBotMessage(
-            getTranslation('searchingSchemes', selectedLanguage) || 
-            'Let me find government schemes that match your profile...'
-          );
-          // Trigger scheme search if we have profile
-          if (userProfile) {
-            setTimeout(() => {
-              const schemes = filterSchemesByEligibility(
-                GOVERNMENT_SCHEMES,
-                userProfile.age,
-                userProfile.gender,
-                userProfile.state
-              );
-              setRecommendedSchemes(schemes);
-              setConversationState('showing_schemes');
-              
-              addBotMessage(
-                getTranslation('schemesFound', selectedLanguage) || 
-                `Great! I found ${schemes.length} schemes you're eligible for. Take a look below and click "Apply Now" on any scheme you're interested in.`
-              );
-            }, 1000);
-          }
-        } else {
-          addBotMessage(
-            getTranslation('profileConfirm', selectedLanguage) || 
-            'I have your profile information. Would you like me to find matching government schemes for you? Just say "yes" or "show schemes".'
-          );
-        }
-        break;
-
-      case 'showing_schemes':
-        // User is asking about schemes or wants to apply
-        if (userText.includes('apply') || userText.includes('interested') || userText.includes('want')) {
-          addBotMessage(
-            getTranslation('selectScheme', selectedLanguage) || 
-            'Great! Please click the "Apply Now" button on the scheme card you\'re interested in, and I\'ll guide you through the application process.'
-          );
-        } else if (userText.includes('more') || userText.includes('other') || userText.includes('different')) {
-          addBotMessage(
-            getTranslation('moreSchemes', selectedLanguage) || 
-            'These are all the schemes you\'re currently eligible for based on your profile. You can also use the Calculator in the header to check eligibility for specific schemes.'
-          );
-        } else if (userText.includes('compare')) {
-          addBotMessage(
-            getTranslation('compareSchemes', selectedLanguage) || 
-            'You can compare schemes by clicking the "Compare" button in the header. This lets you see schemes side-by-side to make the best choice!'
-          );
-        } else {
-          addBotMessage(
-            getTranslation('schemeHelp', selectedLanguage) || 
-            'I\'m showing you all eligible schemes. You can:\n• Click "Apply Now" to start an application\n• Use the Compare tool to compare schemes\n• Ask me questions about any scheme\n\nWhat would you like to do?'
-          );
-        }
-        break;
-
-      case 'processing_application':
-        // User is in application process
-        addBotMessage(
-          getTranslation('applicationInProgress', selectedLanguage) || 
-          'Your application is being processed. Please wait while I fill out the form with your information...'
-        );
-        break;
-
-      case 'application_complete':
-        // Application is done
-        if (userText.includes('another') || userText.includes('more') || userText.includes('other')) {
-          addBotMessage(
-            getTranslation('applyAnother', selectedLanguage) || 
-            'Would you like to apply for another scheme? I can show you the other schemes you\'re eligible for.'
-          );
-          setConversationState('showing_schemes');
-        } else if (userText.includes('history') || userText.includes('status') || userText.includes('track')) {
-          addBotMessage(
-            getTranslation('checkHistory', selectedLanguage) || 
-            'You can check your application history by clicking the History button (📋) in the header. It shows all your applications and their status.'
-          );
-        } else {
-          addBotMessage(
-            getTranslation('applicationSuccess', selectedLanguage) || 
-            'Your application has been submitted successfully! You can:\n• Apply for another scheme\n• Check application history\n• Use the Calculator to find more schemes\n\nWhat would you like to do?'
-          );
-        }
-        break;
-
-      default:
-        // General response
-        addBotMessage(
-          getTranslation('generalHelp', selectedLanguage) || 
-          'I\'m here to help you with government schemes. You can:\n• Upload your Aadhaar card to get started\n• Ask about schemes\n• Check your eligibility\n• Track your applications\n\nHow can I assist you?'
-        );
+      const aiResponse = await generateChatResponse(userText, context);
+      addBotMessage(aiResponse);
+    } catch (error) {
+      console.error('Error generating response:', error);
+      addBotMessage(
+        "I'm here to help you with government schemes. Could you please rephrase your question or tell me what you'd like to do?"
+      );
     }
   };
 
