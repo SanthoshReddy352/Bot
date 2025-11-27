@@ -27,8 +27,13 @@ export default function ChatPage() {
   
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const hasInitialized = useRef(false);
 
   useEffect(() => {
+    // Prevent duplicate welcome message in React StrictMode
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
+    
     addBotMessage(getTranslation('welcome', selectedLanguage), {
       quickReplies: SUPPORTED_LANGUAGES.map((lang) => ({
         id: lang.code,
@@ -220,10 +225,34 @@ export default function ChatPage() {
     if (!inputValue.trim()) return;
     
     addUserMessage(inputValue);
+    const userText = inputValue;
     setInputValue('');
     
+    // If user hasn't selected language yet, prompt them to select language
+    if (conversationState === 'welcome') {
+      setTimeout(() => {
+        addBotMessage(getTranslation('welcome', selectedLanguage), {
+          quickReplies: SUPPORTED_LANGUAGES.map((lang) => ({
+            id: lang.code,
+            text: lang.nativeName,
+            action: `select_language_${lang.code}`,
+          })),
+        });
+      }, 500);
+      return;
+    }
+    
+    // If language selected but no profile, ask to upload document
+    if (conversationState === 'awaiting_document' && !userProfile) {
+      setTimeout(() => {
+        addBotMessage(getTranslation('uploadPrompt', selectedLanguage));
+      }, 500);
+      return;
+    }
+    
+    // Otherwise, provide a generic response
     setTimeout(() => {
-      addBotMessage('Thank you for your message. How can I assist you further?');
+      addBotMessage(getTranslation('genericResponse', selectedLanguage) || 'Thank you for your message. How can I assist you further?');
     }, 500);
   };
 
