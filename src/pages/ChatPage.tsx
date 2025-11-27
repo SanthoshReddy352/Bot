@@ -24,6 +24,7 @@ export default function ChatPage() {
   const [recommendedSchemes, setRecommendedSchemes] = useState<Scheme[]>([]);
   const [selectedScheme, setSelectedScheme] = useState<Scheme | null>(null);
   const [applicationProgress, setApplicationProgress] = useState(0);
+  const [hasSelectedLanguage, setHasSelectedLanguage] = useState(false);
   
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -75,6 +76,7 @@ export default function ChatPage() {
 
   const handleLanguageSelect = (langCode: LanguageCode) => {
     setSelectedLanguage(langCode);
+    setHasSelectedLanguage(true);
     const selectedLang = SUPPORTED_LANGUAGES.find((l) => l.code === langCode);
     addUserMessage(selectedLang?.nativeName || langCode);
     
@@ -228,8 +230,8 @@ export default function ChatPage() {
     const userText = inputValue;
     setInputValue('');
     
-    // If user hasn't selected language yet, prompt them to select language
-    if (conversationState === 'welcome') {
+    // If user hasn't selected language yet, always prompt them to select language
+    if (!hasSelectedLanguage) {
       setTimeout(() => {
         addBotMessage(getTranslation('welcome', selectedLanguage), {
           quickReplies: SUPPORTED_LANGUAGES.map((lang) => ({
