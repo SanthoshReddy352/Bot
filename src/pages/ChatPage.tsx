@@ -230,32 +230,27 @@ export default function ChatPage() {
     const userText = inputValue;
     setInputValue('');
     
-    // If user hasn't selected language yet, always prompt them to select language
-    // Check both the flag AND if we're in welcome/language_selection state
-    if (!hasSelectedLanguage || conversationState === 'welcome' || conversationState === 'language_selection') {
-      setTimeout(() => {
-        addBotMessage(getTranslation('welcome', selectedLanguage), {
-          quickReplies: SUPPORTED_LANGUAGES.map((lang) => ({
-            id: lang.code,
-            text: lang.nativeName,
-            action: `select_language_${lang.code}`,
-          })),
-        });
-      }, 500);
-      return;
-    }
+    // If user types anything, reset the conversation and start from beginning
+    // This ensures user can restart the process at any time
     
-    // If language selected but no profile, ask to upload document
-    if (conversationState === 'awaiting_document' && !userProfile) {
-      setTimeout(() => {
-        addBotMessage(getTranslation('uploadPrompt', selectedLanguage));
-      }, 500);
-      return;
-    }
+    // Reset all state
+    setHasSelectedLanguage(false);
+    setConversationState('welcome');
+    setUserProfile(null);
+    setRecommendedSchemes([]);
+    setSelectedScheme(null);
+    setApplicationProgress(0);
+    setIsProcessing(false);
     
-    // Otherwise, provide a generic response
+    // Show welcome message with language selection
     setTimeout(() => {
-      addBotMessage(getTranslation('genericResponse', selectedLanguage) || 'Thank you for your message. How can I assist you further?');
+      addBotMessage(getTranslation('welcome', selectedLanguage), {
+        quickReplies: SUPPORTED_LANGUAGES.map((lang) => ({
+          id: lang.code,
+          text: lang.nativeName,
+          action: `select_language_${lang.code}`,
+        })),
+      });
     }, 500);
   };
 
