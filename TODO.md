@@ -10,6 +10,15 @@
 
 See `GEMINI_INTEGRATION.md` for full details.
 
+## 🔧 Latest Fix: Upload Button Visibility!
+**UX Improvement**: Upload button now visible immediately after language selection!
+- ✅ **Always Visible**: Upload button appears after language selection
+- ✅ **No Waiting**: Immediate access to upload functionality
+- ✅ **Clear Guidance**: Tooltip shows "Upload Aadhaar Card"
+- ✅ **Better UX**: Users know exactly where to upload
+
+See `UPLOAD_BUTTON_FIX.md` for details.
+
 ## 🎉 Previous Update: Interactive Chat Fixed!
 **Problem Solved**: Chat responds contextually instead of resetting on every message!
 - ✅ Intelligent keyword detection

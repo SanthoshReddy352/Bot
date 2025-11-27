@@ -449,16 +449,17 @@ export default function ChatPage() {
             accept="image/*"
             className="hidden"
             onChange={handleFileUpload}
-            disabled={isProcessing || conversationState !== 'awaiting_document'}
+            disabled={isProcessing}
           />
           
-          {conversationState === 'awaiting_document' && (
+          {hasSelectedLanguage && (
             <Button
               variant="ghost"
               size="icon"
               onClick={() => fileInputRef.current?.click()}
               disabled={isProcessing}
               className="rounded-full hover:bg-gray-200"
+              title="Upload Aadhaar Card"
             >
               {isProcessing ? (
                 <Loader2 className="h-5 w-5 animate-spin text-gray-600" />
