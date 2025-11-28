@@ -1,9 +1,15 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Upload, Loader2, Paperclip, Smile, BarChart3, History, GitCompare, Calculator, RotateCcw, Search, Star, Bell } from 'lucide-react';
+import { Send, Upload, Loader2, Paperclip, Smile, BarChart3, History, GitCompare, Calculator, RotateCcw, Search, Star, Bell, MoreVertical } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import type { ChatMessage, LanguageCode, ConversationState, AadhaarData, Scheme } from '@/types/chat';
 import { SUPPORTED_LANGUAGES, getTranslation } from '@/data/languages';
@@ -347,96 +353,161 @@ export default function ChatPage() {
 
   return (
     <div className="flex flex-col h-screen bg-[#efeae2]">
+      {/* Header */}
       <div className="bg-[#008069] text-white p-3 shadow-md flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-semibold">
+        <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 flex items-center justify-center text-lg sm:text-xl flex-shrink-0">
             🤖
           </div>
-          <div>
-            <h1 className="text-base font-semibold">Government Scheme Assistant</h1>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-sm sm:text-base font-semibold truncate">Government Scheme Assistant</h1>
             <p className="text-xs opacity-90">Online</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        
+        <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+          {/* Always visible buttons */}
           <Button 
             variant="ghost" 
             size="icon" 
-            className="text-white hover:bg-white/20"
+            className="text-white hover:bg-white/20 h-8 w-8 sm:h-10 sm:w-10"
             title="Restart Conversation"
             onClick={restartConversation}
           >
-            <RotateCcw className="h-5 w-5" />
+            <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" />
           </Button>
-          <Link to="/calculator">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="text-white hover:bg-white/20"
-              title="Eligibility Calculator"
-            >
-              <Calculator className="h-5 w-5" />
-            </Button>
-          </Link>
-          <Link to="/search">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="text-white hover:bg-white/20"
-              title="Search Schemes"
-            >
-              <Search className="h-5 w-5" />
-            </Button>
-          </Link>
-          <Link to="/favorites">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="text-white hover:bg-white/20"
-              title="Favorite Schemes"
-            >
-              <Star className="h-5 w-5" />
-            </Button>
-          </Link>
-          <Link to="/notifications">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="text-white hover:bg-white/20"
-              title="Notifications"
-            >
-              <Bell className="h-5 w-5" />
-            </Button>
-          </Link>
-          <Link to="/dashboard">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="text-white hover:bg-white/20"
-              title="Statistics Dashboard"
-            >
-              <BarChart3 className="h-5 w-5" />
-            </Button>
-          </Link>
-          <Link to="/history">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="text-white hover:bg-white/20"
-              title="Application History"
-            >
-              <History className="h-5 w-5" />
-            </Button>
-          </Link>
-          <Link to="/compare">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="text-white hover:bg-white/20"
-              title="Compare Schemes"
-            >
-              <GitCompare className="h-5 w-5" />
-            </Button>
-          </Link>
+          
+          {/* Desktop buttons - hidden on mobile */}
+          <div className="hidden lg:flex items-center gap-2">
+            <Link to="/calculator">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-white hover:bg-white/20"
+                title="Eligibility Calculator"
+              >
+                <Calculator className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link to="/search">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-white hover:bg-white/20"
+                title="Search Schemes"
+              >
+                <Search className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link to="/favorites">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-white hover:bg-white/20"
+                title="Favorite Schemes"
+              >
+                <Star className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link to="/notifications">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-white hover:bg-white/20"
+                title="Notifications"
+              >
+                <Bell className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link to="/dashboard">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-white hover:bg-white/20"
+                title="Statistics Dashboard"
+              >
+                <BarChart3 className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link to="/history">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-white hover:bg-white/20"
+                title="Application History"
+              >
+                <History className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link to="/compare">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-white hover:bg-white/20"
+                title="Compare Schemes"
+              >
+                <GitCompare className="h-5 w-5" />
+              </Button>
+            </Link>
+          </div>
+          
+          {/* Mobile dropdown menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild className="lg:hidden">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-white hover:bg-white/20 h-8 w-8 sm:h-10 sm:w-10"
+              >
+                <MoreVertical className="h-4 w-4 sm:h-5 sm:w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem asChild>
+                <Link to="/calculator" className="flex items-center gap-2 cursor-pointer">
+                  <Calculator className="h-4 w-4" />
+                  Eligibility Calculator
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/search" className="flex items-center gap-2 cursor-pointer">
+                  <Search className="h-4 w-4" />
+                  Search Schemes
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/favorites" className="flex items-center gap-2 cursor-pointer">
+                  <Star className="h-4 w-4" />
+                  Favorite Schemes
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/notifications" className="flex items-center gap-2 cursor-pointer">
+                  <Bell className="h-4 w-4" />
+                  Notifications
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/dashboard" className="flex items-center gap-2 cursor-pointer">
+                  <BarChart3 className="h-4 w-4" />
+                  Dashboard
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/history" className="flex items-center gap-2 cursor-pointer">
+                  <History className="h-4 w-4" />
+                  Application History
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/compare" className="flex items-center gap-2 cursor-pointer">
+                  <GitCompare className="h-4 w-4" />
+                  Compare Schemes
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          
           <LanguageSelector
             selectedLanguage={selectedLanguage}
             onLanguageChange={setSelectedLanguage}
@@ -444,8 +515,9 @@ export default function ChatPage() {
         </div>
       </div>
 
+      {/* Chat Messages Area */}
       <div 
-        className="flex-1 overflow-y-auto p-4 space-y-1"
+        className="flex-1 overflow-y-auto p-2 sm:p-4 space-y-1"
         ref={scrollRef}
         style={{
           backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'100\' height=\'100\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M0 0h100v100H0z\' fill=\'%23e5ddd5\'/%3E%3Cpath d=\'M20 10h60v2H20zm0 20h40v2H20zm0 20h50v2H20z\' fill=\'%23d1c7ba\' opacity=\'.1\'/%3E%3C/svg%3E")',
@@ -466,7 +538,7 @@ export default function ChatPage() {
           
           {applicationProgress > 0 && (
             <div className="flex justify-start mb-2">
-              <div className="max-w-[85%] xl:max-w-[70%]">
+              <div className="max-w-[90%] sm:max-w-[85%] xl:max-w-[70%]">
                 <ApplicationProgress progress={applicationProgress} language={selectedLanguage} />
               </div>
             </div>
@@ -474,8 +546,9 @@ export default function ChatPage() {
         </div>
       </div>
 
-      <div className="bg-[#f0f2f5] p-2 border-t border-gray-300">
-        <div className="max-w-4xl mx-auto flex items-center gap-2">
+      {/* Input Area */}
+      <div className="bg-[#f0f2f5] p-2 sm:p-3 border-t border-gray-300">
+        <div className="max-w-4xl mx-auto flex items-center gap-1 sm:gap-2">
           <input
             ref={fileInputRef}
             type="file"
@@ -491,24 +564,24 @@ export default function ChatPage() {
               size="icon"
               onClick={() => fileInputRef.current?.click()}
               disabled={isProcessing}
-              className="rounded-full hover:bg-gray-200"
+              className="rounded-full hover:bg-gray-200 h-9 w-9 sm:h-10 sm:w-10 flex-shrink-0"
               title="Upload Aadhaar Card"
             >
               {isProcessing ? (
-                <Loader2 className="h-5 w-5 animate-spin text-gray-600" />
+                <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-gray-600" />
               ) : (
-                <Paperclip className="h-5 w-5 text-gray-600" />
+                <Paperclip className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600" />
               )}
             </Button>
           )}
           
-          <div className="flex-1 bg-white rounded-full flex items-center px-4 py-2 shadow-sm">
+          <div className="flex-1 bg-white rounded-full flex items-center px-3 sm:px-4 py-1.5 sm:py-2 shadow-sm">
             <Input
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
               placeholder="Type a message"
-              className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 px-0"
+              className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 px-0 text-sm sm:text-base"
             />
             <VoiceInput
               onTranscript={handleVoiceTranscript}
@@ -518,18 +591,18 @@ export default function ChatPage() {
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full hover:bg-transparent"
+              className="rounded-full hover:bg-transparent h-8 w-8 sm:h-10 sm:w-10 hidden sm:flex"
             >
-              <Smile className="h-5 w-5 text-gray-600" />
+              <Smile className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600" />
             </Button>
           </div>
           
           <Button 
             onClick={handleSendMessage} 
             size="icon"
-            className="rounded-full bg-[#008069] hover:bg-[#017561] h-12 w-12"
+            className="rounded-full bg-[#008069] hover:bg-[#017561] h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0"
           >
-            <Send className="h-5 w-5" />
+            <Send className="h-4 w-4 sm:h-5 sm:w-5" />
           </Button>
         </div>
       </div>

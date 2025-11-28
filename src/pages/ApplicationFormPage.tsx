@@ -146,46 +146,46 @@ export default function ApplicationFormPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
-      <div className="bg-[#008069] text-white p-4 shadow-md">
-        <div className="max-w-4xl mx-auto flex items-center gap-3">
+      <div className="bg-[#008069] text-white p-3 sm:p-4 shadow-md">
+        <div className="max-w-4xl mx-auto flex items-center gap-2 sm:gap-3">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate('/')}
-            className="text-white hover:bg-white/20"
+            className="text-white hover:bg-white/20 h-9 w-9 sm:h-10 sm:w-10"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
           </Button>
-          <div>
-            <h1 className="text-xl font-bold">Government Scheme Application</h1>
-            <p className="text-sm opacity-90">Automated Form Filling in Progress</p>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-base sm:text-lg xl:text-xl font-bold truncate">Government Scheme Application</h1>
+            <p className="text-xs sm:text-sm opacity-90 truncate">Automated Form Filling in Progress</p>
           </div>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto p-6">
+      <div className="max-w-4xl mx-auto p-3 sm:p-4 xl:p-6">
         {!isComplete ? (
           <Card className="shadow-xl border-2 border-primary/20">
-            <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10 border-b">
-              <CardTitle className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Loader2 className="h-6 w-6 text-primary animate-spin" />
+            <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10 border-b p-4 sm:p-6">
+              <CardTitle className="flex items-center gap-2 sm:gap-3">
+                <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <Loader2 className="h-5 w-5 sm:h-6 sm:w-6 text-primary animate-spin" />
                 </div>
-                <div>
-                  <div className="text-xl font-bold">Auto-Filling Application Form</div>
-                  <div className="text-sm text-muted-foreground font-normal">
+                <div className="min-w-0 flex-1">
+                  <div className="text-base sm:text-lg xl:text-xl font-bold truncate">Auto-Filling Application Form</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground font-normal truncate">
                     Please wait while we fill in your details...
                   </div>
                 </div>
               </CardTitle>
             </CardHeader>
 
-            <CardContent className="p-6">
-              <div className="space-y-4">
+            <CardContent className="p-3 sm:p-4 xl:p-6">
+              <div className="space-y-3 sm:space-y-4">
                 {fields.map((field, index) => (
                   <div
                     key={field.id}
-                    className={`p-4 rounded-lg border-2 transition-all duration-300 ${
+                    className={`p-3 sm:p-4 rounded-lg border-2 transition-all duration-300 ${
                       field.filled
                         ? 'bg-green-50 border-green-300'
                         : index === currentIndex
@@ -193,29 +193,29 @@ export default function ApplicationFormPage() {
                         : 'bg-gray-50 border-gray-200'
                     }`}
                   >
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 sm:gap-4">
                       <div className="flex-shrink-0">
                         {field.filled ? (
-                          <div className="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center">
-                            <Check className="h-5 w-5 text-white" />
+                          <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-green-500 flex items-center justify-center">
+                            <Check className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
                           </div>
                         ) : index === currentIndex ? (
-                          <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center">
-                            <Loader2 className="h-4 w-4 text-white animate-spin" />
+                          <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-blue-500 flex items-center justify-center">
+                            <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 text-white animate-spin" />
                           </div>
                         ) : (
-                          <div className="h-8 w-8 rounded-full bg-gray-300 border-2 border-gray-400" />
+                          <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-gray-300 border-2 border-gray-400" />
                         )}
                       </div>
 
-                      <div className="flex-1">
-                        <Label className="text-sm font-medium text-muted-foreground mb-1">
+                      <div className="flex-1 min-w-0">
+                        <Label className="text-xs sm:text-sm font-medium text-muted-foreground mb-1">
                           {field.label}
                         </Label>
                         <Input
                           value={field.filled || index === currentIndex ? field.value : ''}
                           readOnly
-                          className={`mt-1 ${
+                          className={`mt-1 text-xs sm:text-sm ${
                             field.filled || index === currentIndex
                               ? 'font-semibold'
                               : 'text-transparent'
@@ -223,9 +223,9 @@ export default function ApplicationFormPage() {
                         />
                       </div>
 
-                      <div className="flex-shrink-0 w-20 text-right">
+                      <div className="flex-shrink-0 w-14 sm:w-20 text-right">
                         {field.filled && (
-                          <span className="text-sm font-semibold text-green-600">Filled</span>
+                          <span className="text-xs sm:text-sm font-semibold text-green-600">Filled</span>
                         )}
                         {index === currentIndex && !field.filled && (
                           <span className="text-sm font-semibold text-blue-600">Filling...</span>
@@ -236,9 +236,9 @@ export default function ApplicationFormPage() {
                 ))}
               </div>
 
-              <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <div className="flex items-center gap-2 text-sm text-blue-700">
-                  <Loader2 className="h-4 w-4 animate-spin" />
+              <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="flex items-center gap-2 text-xs sm:text-sm text-blue-700">
+                  <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
                   <span>
                     Filling field {Math.min(currentIndex + 1, fields.length)} of {fields.length}...
                   </span>
@@ -248,41 +248,41 @@ export default function ApplicationFormPage() {
           </Card>
         ) : (
           <Card className="shadow-xl border-2 border-green-300">
-            <CardHeader className="bg-gradient-to-r from-green-50 to-green-100 border-b">
-              <CardTitle className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-full bg-green-500 flex items-center justify-center">
-                  <Check className="h-7 w-7 text-white" />
+            <CardHeader className="bg-gradient-to-r from-green-50 to-green-100 border-b p-4 sm:p-6">
+              <CardTitle className="flex items-center gap-2 sm:gap-3">
+                <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
+                  <Check className="h-6 w-6 sm:h-7 sm:w-7 text-white" />
                 </div>
-                <div>
-                  <div className="text-2xl font-bold text-green-700">Application Submitted!</div>
-                  <div className="text-sm text-muted-foreground font-normal">
+                <div className="min-w-0 flex-1">
+                  <div className="text-lg sm:text-xl xl:text-2xl font-bold text-green-700 truncate">Application Submitted!</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground font-normal truncate">
                     Your application has been successfully submitted
                   </div>
                 </div>
               </CardTitle>
             </CardHeader>
 
-            <CardContent className="p-8">
-              <div className="text-center space-y-6">
-                <div className="p-6 bg-green-50 rounded-lg border-2 border-green-200">
-                  <div className="text-sm text-muted-foreground mb-2">Application ID</div>
-                  <div className="text-3xl font-bold text-green-700 tracking-wider">
+            <CardContent className="p-4 sm:p-6 xl:p-8">
+              <div className="text-center space-y-4 sm:space-y-6">
+                <div className="p-4 sm:p-6 bg-green-50 rounded-lg border-2 border-green-200">
+                  <div className="text-xs sm:text-sm text-muted-foreground mb-2">Application ID</div>
+                  <div className="text-xl sm:text-2xl xl:text-3xl font-bold text-green-700 tracking-wider break-all">
                     {applicationId}
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     Please save this Application ID for future reference.
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     You will receive updates on your registered mobile number and email.
                   </p>
                 </div>
 
-                <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                  <div className="flex items-center justify-center gap-2 text-sm text-blue-700">
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                <div className="p-3 sm:p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-blue-700">
+                    <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
                     <span>Redirecting back to chat in {countdown} seconds...</span>
                   </div>
                 </div>

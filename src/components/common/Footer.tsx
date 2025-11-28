@@ -1,66 +1,70 @@
 import React from "react";
+import { MessageSquare, FileText, Bell, LayoutDashboard } from "lucide-react";
 
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-gradient-to-r from-amber-50 to-orange-50 border-t border-amber-200">
-      <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* ================= About Us ================= */}
-          <div>
-            {/* Title: Change to your project's "About Us" */}
-            <h3 className="text-lg font-semibold text-amber-800 mb-4">
-              {/* About Us */}
+    <footer className="bg-gradient-to-r from-blue-50 to-indigo-50 border-t border-blue-200">
+      <div className="max-w-7xl mx-auto py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+          {/* About Section */}
+          <div className="text-center sm:text-left">
+            <h3 className="text-base sm:text-lg font-semibold text-blue-800 mb-3 sm:mb-4 flex items-center justify-center sm:justify-start gap-2">
+              <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5" />
+              About Us
             </h3>
-            <p className="text-gray-600">
-              {/* Fill in your "About Us" introduction here, for example: Committed to xxx, making xxx more xxx */}
+            <p className="text-sm sm:text-base text-gray-600">
+              AI-powered platform helping citizens discover and apply for government schemes through multilingual chat interface.
             </p>
           </div>
 
-          {/* ================= Contact Information ================= */}
-          <div>
-            {/* Title: Contact Information */}
-            <h3 className="text-lg font-semibold text-amber-800 mb-4">
-              {/* Contact Information */}
+          {/* Features Section */}
+          <div className="text-center sm:text-left">
+            <h3 className="text-base sm:text-lg font-semibold text-blue-800 mb-3 sm:mb-4 flex items-center justify-center sm:justify-start gap-2">
+              <FileText className="h-4 w-4 sm:h-5 sm:w-5" />
+              Features
             </h3>
-            <div className="text-gray-600 space-y-2">
-              <p>
-                {/* Address: XXX Street, XXX District, XXX City, XXX Province */}
-              </p>
-              <p>
-                {/* Phone: 010-XXXXXXX */}
-              </p>
-              <p>
-                {/* Email: info@example.com */}
-              </p>
-            </div>
+            <ul className="text-sm sm:text-base text-gray-600 space-y-1 sm:space-y-2">
+              <li>7 Indian Languages</li>
+              <li>OCR Document Processing</li>
+              <li>Smart Recommendations</li>
+              <li>Auto-fill Applications</li>
+            </ul>
           </div>
 
-          {/* ================= Business Hours / Other Information / Can be deleted ================= */}
-          <div>
-            {/* Title: Can be changed to "Business Hours" or "Service Hours" */}
-            <h3 className="text-lg font-semibold text-amber-800 mb-4">
-              {/* Business Hours */}
+          {/* Quick Links Section */}
+          <div className="text-center sm:text-left">
+            <h3 className="text-base sm:text-lg font-semibold text-blue-800 mb-3 sm:mb-4 flex items-center justify-center sm:justify-start gap-2">
+              <LayoutDashboard className="h-4 w-4 sm:h-5 sm:w-5" />
+              Quick Links
             </h3>
-            <div className="text-gray-600 space-y-2">
-              <p>
-                {/* Monday to Friday: 9:00-18:00 */}
-              </p>
-              <p>
-                {/* Please check announcements for weekends and public holidays */}
-              </p>
-              <p>
-                {/* Other notes, such as "Advance booking required" */}
-              </p>
+            <ul className="text-sm sm:text-base text-gray-600 space-y-1 sm:space-y-2">
+              <li>Chat Assistant</li>
+              <li>Dashboard</li>
+              <li>Application History</li>
+              <li>Notifications</li>
+            </ul>
+          </div>
+
+          {/* Support Section */}
+          <div className="text-center sm:text-left">
+            <h3 className="text-base sm:text-lg font-semibold text-blue-800 mb-3 sm:mb-4 flex items-center justify-center sm:justify-start gap-2">
+              <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
+              Support
+            </h3>
+            <div className="text-sm sm:text-base text-gray-600 space-y-1 sm:space-y-2">
+              <p>Available 24/7</p>
+              <p>Multi-language Support</p>
+              <p>Secure & Private</p>
             </div>
           </div>
         </div>
 
-        {/* ================= Copyright Section ================= */}
-        <div className="mt-8 pt-8 border-t border-amber-200 text-center text-gray-600">
-          <p>
-            {/* © {currentYear} Your Company or Organization Name */}
+        {/* Copyright Section */}
+        <div className="mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-blue-200 text-center">
+          <p className="text-xs sm:text-sm text-gray-600">
+            {currentYear} AI Scheme Assistant
           </p>
         </div>
       </div>

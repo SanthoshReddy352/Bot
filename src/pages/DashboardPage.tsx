@@ -55,33 +55,33 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#efeae2] to-[#d9d4cc]">
       {/* Header */}
-      <div className="bg-[#008069] text-white p-4 shadow-md">
-        <div className="max-w-7xl mx-auto flex items-center gap-4">
+      <div className="bg-[#008069] text-white p-3 sm:p-4 shadow-md">
+        <div className="max-w-7xl mx-auto flex items-center gap-2 sm:gap-4">
           <Link to="/">
-            <Button variant="ghost" size="icon" className="text-white hover:bg-[#017561]">
-              <ArrowLeft className="h-6 w-6" />
+            <Button variant="ghost" size="icon" className="text-white hover:bg-[#017561] h-9 w-9 sm:h-10 sm:w-10">
+              <ArrowLeft className="h-5 w-5 sm:h-6 sm:w-6" />
             </Button>
           </Link>
-          <div>
-            <h1 className="text-2xl font-bold">Statistics Dashboard</h1>
-            <p className="text-sm text-white/80">Government Scheme Application Analytics</p>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg sm:text-xl xl:text-2xl font-bold truncate">Statistics Dashboard</h1>
+            <p className="text-xs sm:text-sm text-white/80 truncate">Government Scheme Application Analytics</p>
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto p-4 xl:p-6 space-y-6">
+      <div className="max-w-7xl mx-auto p-3 sm:p-4 xl:p-6 space-y-4 sm:space-y-6">
         {/* Key Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
           <Card className="bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
                 Total Applications
               </CardTitle>
-              <FileText className="h-5 w-5 text-[#008069]" />
+              <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-[#008069]" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-[#008069]">{stats?.total_applications || 0}</div>
+              <div className="text-2xl sm:text-3xl font-bold text-[#008069]">{stats?.total_applications || 0}</div>
               <p className="text-xs text-muted-foreground mt-1">
                 <span className="text-green-600 font-medium">↑ 12%</span> from last month
               </p>
@@ -89,14 +89,14 @@ export default function DashboardPage() {
           </Card>
 
           <Card className="bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
                 Total Users
               </CardTitle>
-              <Users className="h-5 w-5 text-[#25D366]" />
+              <Users className="h-4 w-4 sm:h-5 sm:w-5 text-[#25D366]" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-[#25D366]">{stats?.unique_applicants || 0}</div>
+              <div className="text-2xl sm:text-3xl font-bold text-[#25D366]">{stats?.unique_applicants || 0}</div>
               <p className="text-xs text-muted-foreground mt-1">
                 <span className="text-green-600 font-medium">↑ 8%</span> from last month
               </p>
@@ -104,14 +104,14 @@ export default function DashboardPage() {
           </Card>
 
           <Card className="bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
                 Success Rate
               </CardTitle>
-              <TrendingUp className="h-5 w-5 text-[#128C7E]" />
+              <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-[#128C7E]" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-[#128C7E]">{successRate}%</div>
+              <div className="text-2xl sm:text-3xl font-bold text-[#128C7E]">{successRate}%</div>
               <p className="text-xs text-muted-foreground mt-1">
                 <span className="text-green-600 font-medium">↑ 3%</span> from last month
               </p>
@@ -119,14 +119,14 @@ export default function DashboardPage() {
           </Card>
 
           <Card className="bg-white shadow-lg hover:shadow-xl transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
                 Active Schemes
               </CardTitle>
-              <Award className="h-5 w-5 text-[#075E54]" />
+              <Award className="h-4 w-4 sm:h-5 sm:w-5 text-[#075E54]" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-[#075E54]">{activeSchemes}</div>
+              <div className="text-2xl sm:text-3xl font-bold text-[#075E54]">{activeSchemes}</div>
               <p className="text-xs text-muted-foreground mt-1">
                 Across all categories
               </p>
@@ -135,21 +135,27 @@ export default function DashboardPage() {
         </div>
 
         {/* Charts Row 1 */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
           {/* Scheme Applications Chart */}
           <Card className="bg-white shadow-lg">
             <CardHeader>
-              <CardTitle>Applications by Scheme</CardTitle>
-              <CardDescription>Top performing government schemes</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Applications by Scheme</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Top performing government schemes</CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
+              <ResponsiveContainer width="100%" height={250} className="sm:h-[300px]">
                 <BarChart data={categoryData}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" angle={-45} textAnchor="end" height={100} />
-                  <YAxis />
+                  <XAxis 
+                    dataKey="name" 
+                    angle={-45} 
+                    textAnchor="end" 
+                    height={100}
+                    tick={{ fontSize: 12 }}
+                  />
+                  <YAxis tick={{ fontSize: 12 }} />
                   <Tooltip />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: '12px' }} />
                   <Bar dataKey="applications" fill="#008069" name="Applications" />
                   <Bar dataKey="approved" fill="#25D366" name="Approved" />
                 </BarChart>
@@ -159,15 +165,15 @@ export default function DashboardPage() {
         </div>
 
         {/* Charts Row 2 */}
-        <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-1 gap-4 sm:gap-6">
           {/* Application Status Distribution */}
           <Card className="bg-white shadow-lg">
             <CardHeader>
-              <CardTitle>Application Status Distribution</CardTitle>
-              <CardDescription>Current status of all applications</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Application Status Distribution</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Current status of all applications</CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
+              <ResponsiveContainer width="100%" height={250} className="sm:h-[300px]">
                 <PieChart>
                   <Pie
                     data={statusData}
@@ -175,7 +181,7 @@ export default function DashboardPage() {
                     cy="50%"
                     labelLine={false}
                     label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                    outerRadius={100}
+                    outerRadius={80}
                     fill="#8884d8"
                     dataKey="value"
                   >
