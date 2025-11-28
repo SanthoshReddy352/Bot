@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Star, Trash2, ExternalLink, Download } from 'lucide-react';
+import { Star, Trash2, ExternalLink, Download, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -76,34 +77,40 @@ export default function FavoritesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-3">
-              <Star className="h-10 w-10 fill-yellow-400 text-yellow-400" />
-              Favorite Schemes
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              You have {favoriteSchemes.length} favorite scheme{favoriteSchemes.length !== 1 ? 's' : ''}
-            </p>
-          </div>
-          
-          {favoriteSchemes.length > 0 && (
-            <div className="flex gap-2">
-              <Button onClick={exportFavorites} variant="outline">
-                <Download className="h-4 w-4 mr-2" />
-                Export
-              </Button>
-              <Button onClick={clearAllFavorites} variant="destructive">
-                <Trash2 className="h-4 w-4 mr-2" />
-                Clear All
-              </Button>
+    <div className="min-h-screen bg-gradient-to-br from-[#efeae2] to-[#d9d4cc]">
+      {/* Header */}
+      <div className="bg-[#008069] text-white p-4 shadow-md">
+        <div className="max-w-7xl mx-auto flex items-center gap-4">
+          <Link to="/">
+            <Button variant="ghost" size="icon" className="text-white hover:bg-[#017561]">
+              <ArrowLeft className="h-6 w-6" />
+            </Button>
+          </Link>
+          <div className="flex-1 flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold">Favorite Schemes</h1>
+              <p className="text-sm text-white/80">
+                {favoriteSchemes.length} saved scheme{favoriteSchemes.length !== 1 ? 's' : ''}
+              </p>
             </div>
-          )}
+            {favoriteSchemes.length > 0 && (
+              <div className="flex gap-2">
+                <Button onClick={exportFavorites} variant="ghost" size="sm" className="text-white hover:bg-[#017561]">
+                  <Download className="h-4 w-4 mr-2" />
+                  Export
+                </Button>
+                <Button onClick={clearAllFavorites} variant="ghost" size="sm" className="text-white hover:bg-[#017561]">
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Clear All
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
+      </div>
 
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto p-4 xl:p-6">
         {/* Favorites List */}
         {favoriteSchemes.length === 0 ? (
           <Card className="p-12 text-center">

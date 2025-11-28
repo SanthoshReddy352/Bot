@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Bell, Check, Trash2, AlertCircle, Info, CheckCircle } from 'lucide-react';
+import { Bell, Check, Trash2, AlertCircle, Info, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -133,56 +134,62 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        {/* Header */}
-        <div className="mb-8 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-3">
-              <Bell className="h-10 w-10 text-blue-600" />
-              Notifications
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              {unreadCount > 0 ? (
-                <>You have <span className="font-semibold">{unreadCount}</span> unread notification{unreadCount !== 1 ? 's' : ''}</>
-              ) : (
-                'All caught up!'
-              )}
-            </p>
-          </div>
-          
-          {notifications.length > 0 && (
-            <div className="flex gap-2">
-              {unreadCount > 0 && (
-                <Button onClick={markAllAsRead} variant="outline">
+    <div className="min-h-screen bg-gradient-to-br from-[#efeae2] to-[#d9d4cc]">
+      {/* Header */}
+      <div className="bg-[#008069] text-white p-4 shadow-md">
+        <div className="max-w-4xl mx-auto flex items-center gap-4">
+          <Link to="/">
+            <Button variant="ghost" size="icon" className="text-white hover:bg-[#017561]">
+              <ArrowLeft className="h-6 w-6" />
+            </Button>
+          </Link>
+          <div className="flex-1 flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold">Notifications</h1>
+              <p className="text-sm text-white/80">
+                {unreadCount > 0 ? `${unreadCount} unread notification${unreadCount !== 1 ? 's' : ''}` : 'All caught up!'}
+              </p>
+            </div>
+            {notifications.length > 0 && (
+              <div className="flex gap-2">
+                <Button onClick={markAllAsRead} variant="ghost" size="sm" className="text-white hover:bg-[#017561]">
                   <Check className="h-4 w-4 mr-2" />
                   Mark All Read
                 </Button>
-              )}
-              <Button onClick={clearAll} variant="destructive">
-                <Trash2 className="h-4 w-4 mr-2" />
-                Clear All
-              </Button>
-            </div>
-          )}
+                <Button onClick={clearAll} variant="ghost" size="sm" className="text-white hover:bg-[#017561]">
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Clear All
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
+      </div>
 
+      {/* Main Content */}
+      <div className="max-w-4xl mx-auto p-4 xl:p-6">
         {/* Filter Tabs */}
         {notifications.length > 0 && (
-          <div className="mb-6 flex gap-2">
-            <Button
-              variant={filter === 'all' ? 'default' : 'outline'}
-              onClick={() => setFilter('all')}
-            >
-              All ({notifications.length})
-            </Button>
-            <Button
-              variant={filter === 'unread' ? 'default' : 'outline'}
-              onClick={() => setFilter('unread')}
-            >
-              Unread ({unreadCount})
-            </Button>
-          </div>
+          <Card className="mb-6">
+            <CardContent className="p-4">
+              <div className="flex gap-2">
+                <Button
+                  variant={filter === 'all' ? 'default' : 'outline'}
+                  onClick={() => setFilter('all')}
+                  size="sm"
+                >
+                  All ({notifications.length})
+                </Button>
+                <Button
+                  variant={filter === 'unread' ? 'default' : 'outline'}
+                  onClick={() => setFilter('unread')}
+                  size="sm"
+                >
+                  Unread ({unreadCount})
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {/* Notifications List */}
@@ -191,14 +198,11 @@ export default function NotificationsPage() {
             <div className="flex flex-col items-center gap-4">
               <Bell className="h-16 w-16 text-gray-400" />
               <div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">
                   {filter === 'unread' ? 'No unread notifications' : 'No notifications'}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400">
-                  {filter === 'unread' 
-                    ? 'All your notifications have been read'
-                    : 'You\'re all caught up! Check back later for updates'
-                  }
+                <p className="text-gray-600">
+                  {filter === 'unread' ? 'All notifications have been read' : 'You\'re all caught up!'}
                 </p>
               </div>
             </div>

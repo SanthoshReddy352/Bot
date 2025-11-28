@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
-import { Search, Filter, Star, X, FileText, ExternalLink } from 'lucide-react';
+import { Search, Filter, Star, X, FileText, ExternalLink, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -96,76 +97,101 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
-            Search Government Schemes
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Find schemes that match your needs from {GOVERNMENT_SCHEMES.length} available programs
-          </p>
-        </div>
-
-        {/* Search and Filters */}
-        <div className="mb-6 space-y-4">
-          <div className="flex flex-col xl:flex-row gap-4">
-            {/* Search Input */}
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-              <Input
-                type="text"
-                placeholder="Search by name, category, or department..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-12"
-              />
-            </div>
-
-            {/* Category Filter */}
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-full xl:w-[200px] h-12">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                {CATEGORIES.map((category) => (
-                  <SelectItem key={category} value={category}>
-                    {category}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {/* Favorites Toggle */}
-            <Button
-              variant={showFavoritesOnly ? 'default' : 'outline'}
-              onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-              className="h-12"
-            >
-              <Star className={`h-4 w-4 mr-2 ${showFavoritesOnly ? 'fill-current' : ''}`} />
-              Favorites ({favorites.size})
+    <div className="min-h-screen bg-gradient-to-br from-[#efeae2] to-[#d9d4cc]">
+      {/* Header */}
+      <div className="bg-[#008069] text-white p-4 shadow-md">
+        <div className="max-w-7xl mx-auto flex items-center gap-4">
+          <Link to="/">
+            <Button variant="ghost" size="icon" className="text-white hover:bg-[#017561]">
+              <ArrowLeft className="h-6 w-6" />
             </Button>
-
-            {/* Clear Filters */}
-            {(searchQuery || selectedCategory !== 'all' || showFavoritesOnly) && (
-              <Button variant="ghost" onClick={clearFilters} className="h-12">
-                <X className="h-4 w-4 mr-2" />
-                Clear
-              </Button>
-            )}
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold">Search Schemes</h1>
+            <p className="text-sm text-white/80">Find schemes from {GOVERNMENT_SCHEMES.length} programs</p>
           </div>
         </div>
+      </div>
 
-        {/* Results Count */}
-        <div className="mb-4">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            Found <span className="font-semibold">{filteredSchemes.length}</span> scheme
-            {filteredSchemes.length !== 1 ? 's' : ''}
-          </p>
-        </div>
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto p-4 xl:p-6">
+        {/* Search and Filters */}
+        <Card className="mb-6">
+          <CardContent className="p-4 space-y-4">
+            <div className="flex flex-col xl:flex-row gap-4">
+              {/* Search Input */}
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                <Input
+                  type="text"
+                  placeholder="Search by name, category, or department..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 h-12"
+                />
+              </div>
+
+              {/* Category Filter */}
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-full xl:w-[200px] h-12">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {CATEGORIES.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {category}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {/* Favorites Toggle */}
+              <Button
+                variant={showFavoritesOnly ? 'default' : 'outline'}
+                onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+                className="h-12"
+              >
+                <Star className={`h-4 w-4 mr-2 ${showFavoritesOnly ? 'fill-current' : ''}`} />
+                Favorites
+              </Button>
+            </div>
+
+            {/* Active Filters */}
+            {(searchQuery || selectedCategory !== 'all' || showFavoritesOnly) && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm text-gray-600">Active filters:</span>
+                {searchQuery && (
+                  <Badge variant="secondary" className="gap-1">
+                    Search: {searchQuery}
+                    <X className="h-3 w-3 cursor-pointer" onClick={() => setSearchQuery('')} />
+                  </Badge>
+                )}
+                {selectedCategory !== 'all' && (
+                  <Badge variant="secondary" className="gap-1">
+                    {selectedCategory}
+                    <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedCategory('all')} />
+                  </Badge>
+                )}
+                {showFavoritesOnly && (
+                  <Badge variant="secondary" className="gap-1">
+                    Favorites Only
+                    <X className="h-3 w-3 cursor-pointer" onClick={() => setShowFavoritesOnly(false)} />
+                  </Badge>
+                )}
+                <Button variant="ghost" size="sm" onClick={clearFilters}>
+                  Clear All
+                </Button>
+              </div>
+            )}
+
+            {/* Results Count */}
+            <div className="text-sm text-gray-600">
+              Showing <span className="font-semibold">{filteredSchemes.length}</span> of {GOVERNMENT_SCHEMES.length} schemes
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Schemes Grid */}
         {filteredSchemes.length === 0 ? (
