@@ -224,7 +224,7 @@ export default function ComparisonPage() {
                       </td>
                       {selectedSchemes.map((scheme) => (
                         <td key={scheme.id} className="px-6 py-4 text-sm text-gray-700">
-                          {scheme.eligibility.states.length === 0
+                          {!scheme.eligibility.states || scheme.eligibility.states.length === 0
                             ? 'All India'
                             : scheme.eligibility.states.join(', ')}
                         </td>
