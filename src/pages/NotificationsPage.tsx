@@ -1,109 +1,75 @@
 import { useState, useEffect } from 'react';
-import { Bell, Check, Trash2, AlertCircle, Info, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Bell, Check, Trash2, AlertCircle, Info, CheckCircle, ArrowLeft, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-
-interface Notification {
-  id: string;
-  type: 'info' | 'success' | 'warning';
-  title: string;
-  message: string;
-  timestamp: Date;
-  read: boolean;
-}
-
-const SAMPLE_NOTIFICATIONS: Notification[] = [
-  {
-    id: '1',
-    type: 'success',
-    title: 'Application Submitted',
-    message: 'Your application for PM-KISAN has been successfully submitted. Application ID: APP-2025-001',
-    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    read: false,
-  },
-  {
-    id: '2',
-    type: 'info',
-    title: 'New Scheme Available',
-    message: 'A new agricultural scheme "Kisan Credit Card Plus" is now available. Check if you\'re eligible!',
-    timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000),
-    read: false,
-  },
-  {
-    id: '3',
-    type: 'warning',
-    title: 'Document Verification Pending',
-    message: 'Your Aadhaar verification is pending. Please complete it within 7 days.',
-    timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000),
-    read: true,
-  },
-  {
-    id: '4',
-    type: 'success',
-    title: 'Profile Updated',
-    message: 'Your profile information has been successfully updated.',
-    timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-    read: true,
-  },
-  {
-    id: '5',
-    type: 'info',
-    title: 'Scheme Deadline Approaching',
-    message: 'The application deadline for Ayushman Bharat is in 5 days. Apply now!',
-    timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-    read: true,
-  },
-];
+import { 
+  getNotifications, 
+  markNotificationAsRead, 
+  markAllNotificationsAsRead, 
+  deleteNotification, 
+  deleteAllNotifications 
+} from '@/db/api';
+import type { Notification } from '@/types/types';
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const saved = localStorage.getItem('notifications');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      setNotifications(parsed.map((n: Notification) => ({
-        ...n,
-        timestamp: new Date(n.timestamp),
-      })));
-    } else {
-      setNotifications(SAMPLE_NOTIFICATIONS);
-      localStorage.setItem('notifications', JSON.stringify(SAMPLE_NOTIFICATIONS));
-    }
+    loadNotifications();
   }, []);
 
-  const saveNotifications = (newNotifications: Notification[]) => {
-    setNotifications(newNotifications);
-    localStorage.setItem('notifications', JSON.stringify(newNotifications));
+  const loadNotifications = async () => {
+    setLoading(true);
+    const data = await getNotifications();
+    setNotifications(data);
+    setLoading(false);
   };
 
-  const markAsRead = (id: string) => {
-    const updated = notifications.map((n) =>
-      n.id === id ? { ...n, read: true } : n
-    );
-    saveNotifications(updated);
-    toast.success('Marked as read');
+  const handleMarkAsRead = async (id: string) => {
+    const success = await markNotificationAsRead(id);
+    if (success) {
+      setNotifications(notifications.map(n => 
+        n.id === id ? { ...n, read: true } : n
+      ));
+      toast.success('Notification marked as read');
+    } else {
+      toast.error('Failed to mark notification as read');
+    }
   };
 
-  const markAllAsRead = () => {
-    const updated = notifications.map((n) => ({ ...n, read: true }));
-    saveNotifications(updated);
-    toast.success('All notifications marked as read');
+  const handleMarkAllAsRead = async () => {
+    const success = await markAllNotificationsAsRead();
+    if (success) {
+      setNotifications(notifications.map(n => ({ ...n, read: true })));
+      toast.success('All notifications marked as read');
+    } else {
+      toast.error('Failed to mark all notifications as read');
+    }
   };
 
-  const deleteNotification = (id: string) => {
-    const updated = notifications.filter((n) => n.id !== id);
-    saveNotifications(updated);
-    toast.success('Notification deleted');
+  const handleDelete = async (id: string) => {
+    const success = await deleteNotification(id);
+    if (success) {
+      setNotifications(notifications.filter(n => n.id !== id));
+      toast.success('Notification deleted');
+    } else {
+      toast.error('Failed to delete notification');
+    }
   };
 
-  const clearAll = () => {
-    saveNotifications([]);
-    toast.success('All notifications cleared');
+  const handleClearAll = async () => {
+    const success = await deleteAllNotifications();
+    if (success) {
+      setNotifications([]);
+      toast.success('All notifications cleared');
+    } else {
+      toast.error('Failed to clear notifications');
+    }
   };
 
   const filteredNotifications = filter === 'unread'
@@ -123,7 +89,8 @@ export default function NotificationsPage() {
     }
   };
 
-  const getTimeAgo = (date: Date) => {
+  const getTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
     const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
     
     if (seconds < 60) return 'Just now';
@@ -152,11 +119,11 @@ export default function NotificationsPage() {
             </div>
             {notifications.length > 0 && (
               <div className="flex gap-2">
-                <Button onClick={markAllAsRead} variant="ghost" size="sm" className="text-white hover:bg-[#017561]">
+                <Button onClick={handleMarkAllAsRead} variant="ghost" size="sm" className="text-white hover:bg-[#017561]">
                   <Check className="h-4 w-4 mr-2" />
                   Mark All Read
                 </Button>
-                <Button onClick={clearAll} variant="ghost" size="sm" className="text-white hover:bg-[#017561]">
+                <Button onClick={handleClearAll} variant="ghost" size="sm" className="text-white hover:bg-[#017561]">
                   <Trash2 className="h-4 w-4 mr-2" />
                   Clear All
                 </Button>
@@ -193,7 +160,12 @@ export default function NotificationsPage() {
         )}
 
         {/* Notifications List */}
-        {filteredNotifications.length === 0 ? (
+        {loading ? (
+          <Card className="p-12 text-center">
+            <Loader2 className="h-16 w-16 text-[#008069] mx-auto mb-4 animate-spin" />
+            <p className="text-gray-600">Loading notifications...</p>
+          </Card>
+        ) : filteredNotifications.length === 0 ? (
           <Card className="p-12 text-center">
             <div className="flex flex-col items-center gap-4">
               <Bell className="h-16 w-16 text-gray-400" />
@@ -239,7 +211,7 @@ export default function NotificationsPage() {
                         {notification.message}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-500">
-                        {getTimeAgo(notification.timestamp)}
+                        {getTimeAgo(notification.created_at)}
                       </p>
                     </div>
 
@@ -249,7 +221,7 @@ export default function NotificationsPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => markAsRead(notification.id)}
+                          onClick={() => handleMarkAsRead(notification.id)}
                           title="Mark as read"
                         >
                           <Check className="h-4 w-4" />
@@ -258,7 +230,7 @@ export default function NotificationsPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => deleteNotification(notification.id)}
+                        onClick={() => handleDelete(notification.id)}
                         className="text-red-500 hover:text-red-700 hover:bg-red-50"
                         title="Delete"
                       >

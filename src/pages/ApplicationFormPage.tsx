@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import { createApplication, createNotification } from '@/db/api';
 
 interface FormField {
   id: string;
@@ -74,18 +75,58 @@ export default function ApplicationFormPage() {
       return () => clearTimeout(timer);
     } else if (currentIndex >= fields.length && !isComplete) {
       // All fields filled, submit form
-      setTimeout(() => {
-        const appId = `APP${Date.now().toString().slice(-8)}`;
-        setApplicationId(appId);
-        setIsComplete(true);
-        toast.success('Application submitted successfully!');
-        
-        // Store application ID in localStorage for chat to retrieve
-        localStorage.setItem('lastApplicationId', appId);
-        localStorage.setItem('applicationComplete', 'true');
+      setTimeout(async () => {
+        try {
+          // Get form data
+          const schemeId = searchParams.get('schemeId') || 'unknown';
+          const schemeName = searchParams.get('scheme') || 'Government Scheme';
+          const schemeCategory = searchParams.get('category') || null;
+          const name = searchParams.get('name') || 'Unknown';
+          const age = parseInt(searchParams.get('age') || '0');
+          const gender = searchParams.get('gender') || 'Other';
+          const state = searchParams.get('state') || null;
+          const district = searchParams.get('district') || null;
+          const income = searchParams.get('income') ? parseInt(searchParams.get('income')!) : null;
+          
+          // Create application in database
+          const application = await createApplication({
+            scheme_id: schemeId,
+            scheme_name: schemeName,
+            scheme_category: schemeCategory,
+            applicant_name: name,
+            age,
+            gender,
+            state,
+            district,
+            income,
+            status: 'submitted',
+          });
+          
+          if (application) {
+            setApplicationId(application.application_id);
+            setIsComplete(true);
+            toast.success('Application submitted successfully!');
+            
+            // Create notification
+            await createNotification({
+              type: 'success',
+              title: 'Application Submitted',
+              message: `Your application for ${schemeName} has been submitted successfully. Application ID: ${application.application_id}`,
+            });
+            
+            // Store application ID in localStorage for chat to retrieve
+            localStorage.setItem('lastApplicationId', application.application_id);
+            localStorage.setItem('applicationComplete', 'true');
+          } else {
+            toast.error('Failed to submit application. Please try again.');
+          }
+        } catch (error) {
+          console.error('Error submitting application:', error);
+          toast.error('Failed to submit application. Please try again.');
+        }
       }, 1000);
     }
-  }, [currentIndex, fields.length, isComplete]);
+  }, [currentIndex, fields.length, isComplete, searchParams]);
 
   useEffect(() => {
     if (isComplete && countdown > 0) {

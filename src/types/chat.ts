@@ -38,6 +38,7 @@ export interface AadhaarData {
   state: string;
   district: string;
   pincode: string;
+  income?: number;
 }
 
 export type SchemeCategory = 

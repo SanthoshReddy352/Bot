@@ -1,83 +1,50 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, FileText, Calendar, CheckCircle, Clock, XCircle } from 'lucide-react';
+import { ArrowLeft, FileText, Calendar, CheckCircle, Clock, XCircle, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-
-interface Application {
-  id: string;
-  schemeName: string;
-  applicantName: string;
-  submittedDate: string;
-  status: 'pending' | 'approved' | 'rejected';
-  aadhaar: string;
-}
+import { getApplications } from '@/db/api';
+import type { Application } from '@/types/types';
 
 export default function HistoryPage() {
   const [applications, setApplications] = useState<Application[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Load applications from localStorage
-    const storedApplications = localStorage.getItem('applicationHistory');
-    if (storedApplications) {
-      setApplications(JSON.parse(storedApplications));
-    } else {
-      // Add some mock data for demo
-      const mockApplications: Application[] = [
-        {
-          id: 'APP12345678',
-          schemeName: 'Pradhan Mantri Jan Dhan Yojana',
-          applicantName: 'Rajesh Kumar',
-          submittedDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-          status: 'approved',
-          aadhaar: 'XXXX-XXXX-1234',
-        },
-        {
-          id: 'APP87654321',
-          schemeName: 'Ayushman Bharat',
-          applicantName: 'Priya Sharma',
-          submittedDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-          status: 'pending',
-          aadhaar: 'XXXX-XXXX-5678',
-        },
-        {
-          id: 'APP11223344',
-          schemeName: 'PM Kisan Samman Nidhi',
-          applicantName: 'Amit Patel',
-          submittedDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
-          status: 'approved',
-          aadhaar: 'XXXX-XXXX-9012',
-        },
-      ];
-      setApplications(mockApplications);
-      localStorage.setItem('applicationHistory', JSON.stringify(mockApplications));
-    }
+    loadApplications();
   }, []);
+
+  const loadApplications = async () => {
+    setLoading(true);
+    const data = await getApplications();
+    setApplications(data);
+    setLoading(false);
+  };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'approved':
         return <CheckCircle className="h-5 w-5 text-green-600" />;
-      case 'pending':
-        return <Clock className="h-5 w-5 text-yellow-600" />;
       case 'rejected':
         return <XCircle className="h-5 w-5 text-red-600" />;
+      case 'under_review':
+        return <Clock className="h-5 w-5 text-yellow-600" />;
       default:
-        return <Clock className="h-5 w-5 text-gray-600" />;
+        return <Clock className="h-5 w-5 text-blue-600" />;
     }
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
-        return <Badge className="bg-green-600 hover:bg-green-700">Approved</Badge>;
-      case 'pending':
-        return <Badge className="bg-yellow-600 hover:bg-yellow-700">Pending</Badge>;
+        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Approved</Badge>;
       case 'rejected':
-        return <Badge className="bg-red-600 hover:bg-red-700">Rejected</Badge>;
+        return <Badge className="bg-red-100 text-red-800 hover:bg-red-100">Rejected</Badge>;
+      case 'under_review':
+        return <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100">Under Review</Badge>;
       default:
-        return <Badge>Unknown</Badge>;
+        return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100">Submitted</Badge>;
     }
   };
 
@@ -154,7 +121,7 @@ export default function HistoryPage() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-yellow-600">
-                {applications.filter(app => app.status === 'pending').length}
+                {applications.filter(app => app.status === 'submitted' || app.status === 'under_review').length}
               </div>
             </CardContent>
           </Card>
@@ -167,7 +134,12 @@ export default function HistoryPage() {
             <CardDescription>View and track all your scheme applications</CardDescription>
           </CardHeader>
           <CardContent>
-            {applications.length === 0 ? (
+            {loading ? (
+              <div className="text-center py-12">
+                <Loader2 className="h-16 w-16 text-[#008069] mx-auto mb-4 animate-spin" />
+                <p className="text-gray-600">Loading applications...</p>
+              </div>
+            ) : applications.length === 0 ? (
               <div className="text-center py-12">
                 <FileText className="h-16 w-16 text-gray-300 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">No applications yet</h3>
@@ -190,26 +162,28 @@ export default function HistoryPage() {
                         <FileText className="h-6 w-6" />
                       </div>
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 mb-1">{app.schemeName}</h3>
+                        <h3 className="font-semibold text-gray-900 mb-1">{app.scheme_name}</h3>
                         <div className="flex flex-wrap gap-3 text-sm text-gray-600">
                           <div className="flex items-center gap-1">
                             <span className="font-medium">ID:</span>
-                            <span className="font-mono">{app.id}</span>
+                            <span className="font-mono">{app.application_id}</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <span className="font-medium">Name:</span>
-                            <span>{app.applicantName}</span>
+                            <span>{app.applicant_name}</span>
                           </div>
-                          <div className="flex items-center gap-1">
-                            <span className="font-medium">Aadhaar:</span>
-                            <span className="font-mono">{app.aadhaar}</span>
-                          </div>
+                          {app.scheme_category && (
+                            <div className="flex items-center gap-1">
+                              <span className="font-medium">Category:</span>
+                              <span>{app.scheme_category}</span>
+                            </div>
+                          )}
                         </div>
                         <div className="flex items-center gap-2 mt-2 text-sm text-gray-500">
                           <Calendar className="h-4 w-4" />
-                          <span>{formatDate(app.submittedDate)}</span>
+                          <span>{formatDate(app.created_at)}</span>
                           <span>•</span>
-                          <span>{getDaysAgo(app.submittedDate)}</span>
+                          <span>{getDaysAgo(app.created_at)}</span>
                         </div>
                       </div>
                     </div>

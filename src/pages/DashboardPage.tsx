@@ -1,51 +1,56 @@
-import { useState } from 'react';
-import { ArrowLeft, Users, FileText, TrendingUp, Award } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ArrowLeft, Users, FileText, TrendingUp, Award, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { GOVERNMENT_SCHEMES } from '@/data/schemes';
+import { getApplicationStats } from '@/db/api';
+import type { ApplicationStats } from '@/types/types';
 
 export default function DashboardPage() {
-  // Mock statistics data
-  const totalApplications = 1247;
-  const totalUsers = 856;
-  const successRate = 87;
+  const [stats, setStats] = useState<ApplicationStats | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadStats();
+  }, []);
+
+  const loadStats = async () => {
+    setLoading(true);
+    const data = await getApplicationStats();
+    setStats(data);
+    setLoading(false);
+  };
+
   const activeSchemes = GOVERNMENT_SCHEMES.length;
+  const successRate = stats && stats.total_applications > 0
+    ? Math.round((stats.approved_applications / stats.total_applications) * 100)
+    : 0;
 
-  // Scheme applications data
-  const schemeData = GOVERNMENT_SCHEMES.slice(0, 6).map((scheme, index) => ({
-    name: scheme.nameTranslations.en.split(' ').slice(0, 3).join(' '),
-    applications: Math.floor(Math.random() * 200) + 50,
-    approved: Math.floor(Math.random() * 150) + 30,
-  }));
+  // Prepare chart data
+  const categoryData = stats?.applications_by_category.map(item => ({
+    name: item.category,
+    applications: item.count,
+  })) || [];
 
-  // Age distribution data
-  const ageData = [
-    { name: '18-25', value: 234 },
-    { name: '26-35', value: 312 },
-    { name: '36-45', value: 278 },
-    { name: '46-60', value: 189 },
-    { name: '60+', value: 134 },
-  ];
-
-  // Monthly applications trend
-  const monthlyData = [
-    { month: 'Jan', applications: 145 },
-    { month: 'Feb', applications: 178 },
-    { month: 'Mar', applications: 203 },
-    { month: 'Apr', applications: 189 },
-    { month: 'May', applications: 234 },
-    { month: 'Jun', applications: 298 },
-  ];
-
-  // Gender distribution
-  const genderData = [
-    { name: 'Male', value: 512 },
-    { name: 'Female', value: 344 },
-  ];
+  const statusData = stats?.applications_by_status.map(item => ({
+    name: item.status.charAt(0).toUpperCase() + item.status.slice(1).replace('_', ' '),
+    value: item.count,
+  })) || [];
 
   const COLORS = ['#008069', '#25D366', '#128C7E', '#075E54', '#34B7F1', '#ECE5DD'];
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#efeae2] to-[#d9d4cc] flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-16 w-16 text-[#008069] mx-auto mb-4 animate-spin" />
+          <p className="text-gray-600">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#efeae2] to-[#d9d4cc]">
@@ -76,7 +81,7 @@ export default function DashboardPage() {
               <FileText className="h-5 w-5 text-[#008069]" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-[#008069]">{totalApplications}</div>
+              <div className="text-3xl font-bold text-[#008069]">{stats?.total_applications || 0}</div>
               <p className="text-xs text-muted-foreground mt-1">
                 <span className="text-green-600 font-medium">↑ 12%</span> from last month
               </p>
@@ -91,7 +96,7 @@ export default function DashboardPage() {
               <Users className="h-5 w-5 text-[#25D366]" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-[#25D366]">{totalUsers}</div>
+              <div className="text-3xl font-bold text-[#25D366]">{stats?.unique_applicants || 0}</div>
               <p className="text-xs text-muted-foreground mt-1">
                 <span className="text-green-600 font-medium">↑ 8%</span> from last month
               </p>
@@ -139,7 +144,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={schemeData}>
+                <BarChart data={categoryData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" angle={-45} textAnchor="end" height={100} />
                   <YAxis />
@@ -151,47 +156,21 @@ export default function DashboardPage() {
               </ResponsiveContainer>
             </CardContent>
           </Card>
-
-          {/* Monthly Trend Chart */}
-          <Card className="bg-white shadow-lg">
-            <CardHeader>
-              <CardTitle>Application Trend</CardTitle>
-              <CardDescription>Monthly application submissions</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={monthlyData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip />
-                  <Legend />
-                  <Line 
-                    type="monotone" 
-                    dataKey="applications" 
-                    stroke="#008069" 
-                    strokeWidth={3}
-                    name="Applications"
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
         </div>
 
         {/* Charts Row 2 */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          {/* Age Distribution Chart */}
+        <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
+          {/* Application Status Distribution */}
           <Card className="bg-white shadow-lg">
             <CardHeader>
-              <CardTitle>Age Distribution</CardTitle>
-              <CardDescription>Users by age group</CardDescription>
+              <CardTitle>Application Status Distribution</CardTitle>
+              <CardDescription>Current status of all applications</CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                   <Pie
-                    data={ageData}
+                    data={statusData}
                     cx="50%"
                     cy="50%"
                     labelLine={false}
@@ -200,36 +179,7 @@ export default function DashboardPage() {
                     fill="#8884d8"
                     dataKey="value"
                   >
-                    {ageData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          {/* Gender Distribution Chart */}
-          <Card className="bg-white shadow-lg">
-            <CardHeader>
-              <CardTitle>Gender Distribution</CardTitle>
-              <CardDescription>Users by gender</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={genderData}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                    outerRadius={100}
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    {genderData.map((entry, index) => (
+                    {statusData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>

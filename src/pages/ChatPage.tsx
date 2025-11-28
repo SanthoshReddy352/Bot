@@ -165,6 +165,9 @@ export default function ChatPage() {
       if (userProfile) {
         // Build URL with query parameters
         const params = new URLSearchParams({
+          schemeId: scheme.id,
+          scheme: scheme.nameTranslations[selectedLanguage],
+          category: scheme.category,
           name: userProfile.name,
           dob: userProfile.dob,
           age: userProfile.age.toString(),
@@ -174,7 +177,7 @@ export default function ChatPage() {
           state: userProfile.state,
           district: userProfile.district,
           pincode: userProfile.pincode,
-          scheme: scheme.nameTranslations[selectedLanguage],
+          income: userProfile.income?.toString() || '',
         });
         
         // Open application form in new tab
